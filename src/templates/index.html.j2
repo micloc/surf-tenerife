@@ -16,6 +16,7 @@
   --warn-bg:#b3001b; --warn-ink:#fff; --chip:#eef1f5;
   --s0:#e6e9ee; --s1:#f6c9c4; --s2:#f7dd9b; --s3:#cfe8a1; --s4:#8fd18a; --s5:#2f9e55; --s5ink:#fff;
   --tide:#0a5ca8; --night:rgba(11,19,32,.07);
+  --q-good:#1e8a47; --q-mid:#c98a00; --q-bad:#c8102e;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -23,6 +24,7 @@
     --warn-bg:#ff4d5e; --warn-ink:#160003; --chip:#1d2733;
     --s0:#1f2832; --s1:#5a2621; --s2:#5c4813; --s3:#3e5a1d; --s4:#2c7a3a; --s5:#49c46e; --s5ink:#04130a;
     --tide:#6db3ff; --night:rgba(255,255,255,.05);
+    --q-good:#4fd17a; --q-mid:#f2b632; --q-bad:#ff5c6c;
   }
 }
 *{box-sizing:border-box}
@@ -52,8 +54,25 @@ ol.rank li:last-child{border-bottom:0}
 .score{font-weight:800;font-size:1.25rem;min-width:44px;text-align:center;border-radius:8px;padding:2px 6px}
 .meter{grid-column:2/4;height:6px;background:var(--s0);border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--accent)}
-.facts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.92rem}
+.facts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.88rem;color:var(--ink2)}
 .facts b{font-weight:600}
+/* riquadri onda / periodo / vento */
+.metrics{grid-column:2/4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.m{display:flex;flex-direction:column;background:var(--chip);border-radius:8px;padding:6px 8px 7px;line-height:1.15;border-top:4px solid var(--line);min-width:0}
+.m .k{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-size:1.6rem;font-weight:800;letter-spacing:-.01em;margin:2px 0 1px;color:var(--ink)}
+.m .v small{font-size:.8rem;font-weight:700;color:var(--ink2)}
+.m .x{font-size:.78rem;color:var(--ink2)}
+.m .x b{color:var(--ink)}
+.m .arrow{font-weight:800;color:var(--ink)}
+.m.q-g{border-top-color:var(--q-good)} .m.q-m{border-top-color:var(--q-mid)} .m.q-b{border-top-color:var(--q-bad)}
+.m.q-g .x b{color:var(--q-good)} .m.q-b .x b{color:var(--q-bad)}
+.metrics.compact{gap:4px}
+.metrics.compact .m{padding:4px 6px 5px}
+.metrics.compact .v{font-size:1.25rem}
+.metrics.compact .k{font-size:.62rem}
+.popfacts{display:grid;gap:2px;margin:6px 0}
+.popfacts .facts{font-size:.82rem}
 .arrow{display:inline-block;width:1em;text-align:center}
 .note{grid-column:2/4;color:var(--ink2);font-size:.9rem}
 .warn{color:var(--warn-bg);font-weight:600}
@@ -322,7 +341,7 @@ function popupHtml(s, c, key){
   if (!c) return `<b>${esc(s.name)}</b><br><span class="sub">${esc(s.area)}</span><br>Nessun dato per quest'ora.`;
   return `<b>${esc(s.name)}</b> <span class="score ${cls(c.s)}" style="font-size:.95rem">${num(c.s)}</span><br>
     <span class="sub">${esc(s.area)} · ${key.slice(11, 16)}</span>
-    <div class="facts">${factsHtml(c)}</div>
+    <div class="popfacts">${factsHtml(c, true)}</div>
     <div class="sub">${esc(c.n)}</div>
     ${c.w.length ? `<div class="warn">${c.w.map(esc).join(" · ")}</div>` : ""}
     <a href="${esc(s.maps)}" target="_blank" rel="noopener">Google Maps</a>${s.coords !== "osm" ? ' <span class="sub">(posizione approssimativa)</span>' : ""}`;
@@ -362,11 +381,21 @@ $("#map-play").addEventListener("click", () => {
   }, 900);
 });
 
-function factsHtml(c){
+// qualità per colorare i riquadri: g = buono, m = medio, b = scarso
+const WIND_Q = {glassy: "g", offshore: "g", "cross-off": "g", cross: "m", onshore: "b", "?": ""};
+const periodQ = t => t == null ? "" : t >= 12 ? "g" : t >= 9 ? "m" : "b";
+
+// riquadri grandi per onda, periodo e vento + riga piccola con marea e affidabilità
+function factsHtml(c, compact){
+  const T = c.t || c.tp;
   const rel = c.r === "bassa" ? `<span class="rel-bassa" title="modelli in disaccordo">⚠ affidabilità bassa</span>` : `<span>affidabilità ${c.r}</span>`;
-  return `<span><b>${num(c.he)} m</b> allo spot · ${num(c.h)} m ${c.t ? Math.round(c.t) + " s" : ""} ${arrow(c.d)}${card(c.d)}</span>
-    <span>${arrow(c.wd)}<b>${c.ws == null ? "–" : Math.round(c.ws)} km/h</b> ${card(c.wd)} ${WIND_IT[c.wl] || ""}</span>
-    <span>marea ${c.tl ? TIDE_IT[c.tl] : "?"}${c.tr == null ? "" : c.tr ? " ↗" : " ↘"}</span>${rel}`;
+  const gust = c.wg && c.ws && c.wg > c.ws * 1.3 ? ` · raffiche ${Math.round(c.wg)}` : "";
+  return `<span class="metrics${compact ? " compact" : ""}">
+      <span class="m q-${c.f[0] >= 0.8 ? "g" : c.f[0] >= 0.4 ? "m" : "b"}" title="altezza utile allo spot, rispetto alla misura ideale"><span class="k">Onda</span><span class="v">${num(c.he)}<small> m</small></span><span class="x">al largo ${num(c.h)} m ${arrow(c.d)}${card(c.d)}</span></span>
+      <span class="m q-${periodQ(T)}"><span class="k">Periodo</span><span class="v">${T ? Math.round(T) : "–"}<small> s</small></span><span class="x">${T >= 12 ? "swell lungo" : T >= 9 ? "swell medio" : "mare da vento"}</span></span>
+      <span class="m q-${WIND_Q[c.wl] || ""}"><span class="k">Vento</span><span class="v">${c.ws == null ? "–" : Math.round(c.ws)}<small> km/h</small></span><span class="x">${arrow(c.wd)}${card(c.wd)} · <b>${WIND_IT[c.wl] || ""}</b>${gust}</span></span>
+    </span>
+    <span class="facts"><span>marea ${c.tl ? TIDE_IT[c.tl] : "?"}${c.tr == null ? "" : c.tr ? " salente ↗" : " calante ↘"}</span>${rel}</span>`;
 }
 
 function renderNow(){
@@ -386,7 +415,7 @@ function renderNow(){
       <span><span class="name">${esc(s.name)}</span><br><span class="sub">${esc(s.area)}</span></span>
       <span class="score ${cls(c.s)}">${num(c.s)}</span>
       <span class="meter"><i style="width:${c.s * 10}%"></i></span>
-      <span class="facts">${factsHtml(c)}</span>
+      ${factsHtml(c)}
       <span class="note">${esc(c.n)}</span>${w}
       <span class="more">${esc(s.notes)}<br>
         Onda adatta: ${num(s.size[0])}–${num(s.size[1])} m · marea preferita: ${s.tide.map(t => TIDE_IT[t] || "qualsiasi").join(", ")} · livello ${esc(s.level)} · fondo ${esc(s.bottom)}<br>
@@ -457,7 +486,7 @@ function renderGrid(){
   $("#grid").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     const s = D.spots.find(x => x.id === b.dataset.s), c = D.grid[s.id][b.dataset.h];
     const el = $("#detail");
-    el.innerHTML = `<b>${esc(s.name)}</b> · ${b.dataset.h.slice(11, 16)} · voto <b>${num(c.s)}</b><div class="facts" style="margin:4px 0">${factsHtml(c)}</div><div class="sub">${esc(c.n)}</div>${c.w.length ? `<div class="warn">${c.w.map(esc).join(" · ")}</div>` : ""}`;
+    el.innerHTML = `<b>${esc(s.name)}</b> · ${b.dataset.h.slice(11, 16)} · voto <b>${num(c.s)}</b><div class="popfacts">${factsHtml(c)}</div><div class="sub">${esc(c.n)}</div>${c.w.length ? `<div class="warn">${c.w.map(esc).join(" · ")}</div>` : ""}`;
     el.classList.add("on");
   }));
 }
