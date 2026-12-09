@@ -77,6 +77,18 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:.85rem;min-width:
 .grid td button{all:unset;display:block;min-width:34px;padding:8px 2px;cursor:pointer;font-weight:700}
 .grid td.now{outline:2px solid var(--ink);outline-offset:-2px}
 .detail{margin-top:8px;padding:10px 12px;display:none}
+/* mappa */
+#map{height:62vh;min-height:340px;max-height:620px;overflow:hidden}
+.slider{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.slider input{flex:1;accent-color:var(--accent);height:28px}
+.slider b{min-width:92px;text-align:right}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.45);color:var(--ink)}
+.pin.c0{opacity:.75}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
+.leaflet-popup-content{margin:10px 12px;font:14px/1.4 system-ui,sans-serif}
+.leaflet-popup-content .facts{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0}
+.leaflet-container{background:var(--bg)}
+@media (prefers-color-scheme: dark){ .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)} }
 .detail.on{display:block}
 .c0{background:var(--s0);color:var(--ink2)} .c1{background:var(--s1)} .c2{background:var(--s2)}
 .c3{background:var(--s3)} .c4{background:var(--s4)} .c5{background:var(--s5);color:var(--s5ink)}
@@ -115,7 +127,21 @@ details summary{cursor:pointer}
 
 <section id="now-sec">
   <h2 id="now-title">Adesso</h2>
-  <div class="card"><ol class="rank" id="rank"></ol></div>
+  <div class="tabs" role="tablist" aria-label="Vista">
+    <button class="tab" role="tab" id="v-list" aria-selected="true">Classifica</button>
+    <button class="tab" role="tab" id="v-map" aria-selected="false">Mappa</button>
+  </div>
+  <div id="list-view"><div class="card"><ol class="rank" id="rank"></ol></div></div>
+  <div id="map-view" hidden>
+    <div class="tabs" id="maptabs" role="tablist"></div>
+    <div class="slider">
+      <button class="tab" id="map-play" aria-label="Scorri le ore">▶</button>
+      <input type="range" id="map-hour" min="0" max="10" step="1" value="0" aria-label="Ora">
+      <b id="map-time">–</b>
+    </div>
+    <div id="map" class="card" role="region" aria-label="Mappa degli spot con il voto"></div>
+    <div class="sub" id="map-msg">Tocca un cerchio per i dettagli. Il numero è il voto dello spot all'ora scelta.</div>
+  </div>
 </section>
 
 <section>
@@ -226,7 +252,115 @@ function refHour(){
   return null;
 }
 
-function renderAll(){ if (!D) return; renderNow(); renderPlan(); renderGridTabs(); renderGrid(); renderTideTabs(); renderTides(); renderOverview(); }
+function renderAll(){ if (!D) return; renderNow(); renderPlan(); renderGridTabs(); renderGrid(); renderTideTabs(); renderTides(); renderOverview(); setView(view); }
+
+// ───── vista mappa ─────
+// Leaflet si carica solo quando si apre la mappa, così la pagina resta leggera
+const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+let view = store("surf-view") === "map" ? "map" : "list", mapDay = null, mapIdx = null;
+let map = null, markers = {}, leafletP = null, playTimer = null;
+
+function loadLeaflet(){
+  if (window.L) return Promise.resolve();
+  if (leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.min.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = LEAFLET + "leaflet.min.js"; js.onload = res;
+    js.onerror = () => { leafletP = null; rej(new Error("impossibile caricare la mappa (sei offline?)")); };
+    document.head.appendChild(js);
+  });
+  return leafletP;
+}
+
+function setView(v){
+  view = v; store("surf-view", v);
+  $("#v-list").setAttribute("aria-selected", v === "list");
+  $("#v-map").setAttribute("aria-selected", v === "map");
+  $("#list-view").hidden = v !== "list";
+  $("#map-view").hidden = v !== "map";
+  if (v !== "map") { stopPlay(); return; }
+  if (!D) return;
+  if (mapDay == null) {             // la prima volta: l'ora di riferimento di "Adesso"
+    const ref = refHour();
+    mapDay = ref ? D.days.indexOf(ref.day) : 0;
+    mapIdx = ref ? ref.day.hours.indexOf(ref.key) : 0;
+  }
+  loadLeaflet().then(() => { initMap(); renderMapTabs(); renderMap(); })
+    .catch(e => { $("#map-msg").innerHTML = `<span class="warn">${esc(e.message)}</span>`; });
+}
+$("#v-list").addEventListener("click", () => setView("list"));
+$("#v-map").addEventListener("click", () => setView("map"));
+
+function initMap(){
+  if (map) { map.invalidateSize(); return; }
+  map = L.map("map", {zoomSnap: 0.5, attributionControl: true});
+  // tile standard di OpenStreetMap (gratuite, con attribuzione); in tema scuro le scurisce un filtro CSS
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  map.fitBounds(D.spots.map(s => [s.lat, s.lon]), {padding: [24, 24]});
+}
+
+function renderMapTabs(){
+  tabs($("#maptabs"), mapDay, i => {
+    const prevHour = D.days[mapDay].hours[mapIdx];
+    mapDay = i;
+    const hs = D.days[i].hours, same = prevHour ? hs.findIndex(h => h.slice(11) === prevHour.slice(11)) : -1;
+    mapIdx = same >= 0 ? same : 0;      // stessa ora del giorno, se c'è
+    renderMapTabs(); renderMap();
+  });
+  const r = $("#map-hour");
+  r.max = D.days[mapDay].hours.length - 1;
+  r.value = mapIdx;
+}
+
+function popupHtml(s, c, key){
+  if (!c) return `<b>${esc(s.name)}</b><br><span class="sub">${esc(s.area)}</span><br>Nessun dato per quest'ora.`;
+  return `<b>${esc(s.name)}</b> <span class="score ${cls(c.s)}" style="font-size:.95rem">${num(c.s)}</span><br>
+    <span class="sub">${esc(s.area)} · ${key.slice(11, 16)}</span>
+    <div class="facts">${factsHtml(c)}</div>
+    <div class="sub">${esc(c.n)}</div>
+    ${c.w.length ? `<div class="warn">${c.w.map(esc).join(" · ")}</div>` : ""}
+    <a href="${esc(s.maps)}" target="_blank" rel="noopener">Google Maps</a>${s.coords !== "osm" ? ' <span class="sub">(posizione approssimativa)</span>' : ""}`;
+}
+
+function renderMap(){
+  if (!map) return;
+  const day = D.days[mapDay], key = day.hours[mapIdx];
+  $("#map-time").textContent = `${day.short} · ${key ? key.slice(11, 16) : "–"}`;
+  $("#map-hour").value = mapIdx;
+  const show = new Set(visibleSpots().map(s => s.id));
+  for (const s of D.spots) {
+    const c = (D.grid[s.id] || {})[key];
+    let m = markers[s.id];
+    if (!show.has(s.id)) { if (m) { m.remove(); delete markers[s.id]; } continue; }
+    const txt = !c ? "–" : c.s >= 0.5 ? Math.round(c.s) : "·";
+    const icon = L.divIcon({className: "", iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
+      html: `<div class="pin ${cls(c && c.s)}" title="${esc(s.name)}">${txt}${c && c.r === "bassa" ? "<sup>⚠</sup>" : ""}</div>`});
+    if (!m) {
+      m = markers[s.id] = L.marker([s.lat, s.lon], {icon, keyboard: true, title: s.name, alt: s.name}).addTo(map);
+      m.bindPopup("", {maxWidth: 260, autoPanPaddingTopLeft: [48, 12], autoPanPaddingBottomRight: [12, 12]});
+    } else m.setIcon(icon);
+    m.setZIndexOffset(Math.round((c ? c.s : 0) * 100));       // i voti migliori sopra
+    m.setPopupContent(popupHtml(s, c, key));
+  }
+}
+
+$("#map-hour").addEventListener("input", e => { mapIdx = +e.target.value; renderMap(); });
+function stopPlay(){ if (playTimer) { clearInterval(playTimer); playTimer = null; $("#map-play").textContent = "▶"; } }
+$("#map-play").addEventListener("click", () => {
+  if (playTimer) return stopPlay();
+  $("#map-play").textContent = "⏸";
+  playTimer = setInterval(() => {
+    const n = D.days[mapDay].hours.length;
+    if (mapIdx >= n - 1) return stopPlay();
+    mapIdx++; renderMap();
+  }, 900);
+});
 
 function factsHtml(c){
   const rel = c.r === "bassa" ? `<span class="rel-bassa" title="modelli in disaccordo">⚠ affidabilità bassa</span>` : `<span>affidabilità ${c.r}</span>`;
