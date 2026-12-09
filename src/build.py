@@ -253,6 +253,9 @@ def build(raw: dict, spots: list[dict], cfg: dict) -> dict:
             "tide": S.tide_prefs(spot.get("tide")), "size": spot["size_m"],
             "notes": spot.get("notes", ""), "coords": spot.get("coords", "approx"),
             "maps": f"https://maps.google.com/?q={lat},{lon}",
+            "sf": (f"https://www.surf-forecast.com/breaks/{spot['sf']}/forecasts/latest/six_day" if spot.get("sf")
+                   else cfg["islands"][raw["island"]].get("surf_forecast")),
+            "sf_own": bool(spot.get("sf")),
         })
 
     # situazione generale per model_point

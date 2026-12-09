@@ -21,6 +21,7 @@
   bottom: reef
   level: int-adv
   notes: "Destra su fondo di sabbia e ciottoli riparata da un frangiflutti; a volte tubi. Remota, circa un'ora da Santa Cruz."
+  sf: La-Derechade-Almaciga
 
 - id: benijo
   name: Benijo
@@ -38,6 +39,7 @@
   bottom: beach-reef
   level: int
   notes: "Spiaggia selvaggia di sabbia nera sotto le scogliere; con mare grosso corrente forte e onda che chiude."
+  sf: Benijo
 
 - id: roque
   name: El Roque (Taganana)
@@ -55,6 +57,7 @@
   bottom: beach
   level: int
   notes: "Baia aperta sotto Taganana: picchi a A e cunei. Con le mareggiate grosse d'inverno diventa una lavatrice."
+  sf: El-Roque-Taganana
 
 - id: igueste
   name: Igueste de San Andrés
@@ -72,6 +75,7 @@
   bottom: reef
   level: int-adv
   notes: "Sinistra lunga su sassi. Serve una buona mareggiata da S/SE, non lavora tutto l'anno."
+  sf: Iguestede-San-Andres
 
 # ───────────── Nord-est · La Laguna ─────────────
 - id: bajamar
@@ -90,6 +94,7 @@
   bottom: reef
   level: adv
   notes: "Reef davanti al paese, take-off veloci e spalle potenti. El Charco è poco profondo con bassa marea."
+  sf: Bajamar-El-Lobo
 
 - id: bajeta
   name: La Bajeta (Fuera de la Bajeta)
@@ -107,6 +112,7 @@
   bottom: reef
   level: adv
   notes: "Destra di reef molto potente e cava, take-off impegnativo. Localismo forte, rocce scivolose. Solo esperti."
+  sf: Fuerodela-Bajeta
 
 - id: hidalgo
   name: Punta del Hidalgo (El Roquete)
@@ -124,6 +130,7 @@
   bottom: point
   level: adv
   notes: "Sinistra di reef con pareti lunghe e possibilità di tubo. Una delle onde migliori dell'isola, affollata."
+  sf: Punta-del-Hidalgo
 
 - id: arenal_hidalgo
   name: Playa del Arenal (Punta del Hidalgo)
@@ -141,6 +148,7 @@
   bottom: beach-reef
   level: int-adv
   notes: "Picco su sabbia e rocce, di solito meglio la destra; la sinistra finisce in un canale profondo. Molto esposta."
+  sf: El-Arenal
 
 # ───────────── Nord · Puerto de la Cruz e La Orotava ─────────────
 - id: martianez
@@ -228,6 +236,7 @@
   bottom: beach-reef
   level: int-adv
   notes: "Beach break potente con rocce, onde veloci e cave. Corrente forte con mareggiata grossa. Locali numerosi."
+  sf: Playadel-Sorocco
 
 # ───────────── Ovest ─────────────
 - id: gigantes
@@ -246,6 +255,7 @@
   bottom: beach
   level: int
   notes: "Spiaggia sotto le scogliere, riparata dal nord."
+  sf: Los-Gigantes
 
 - id: chalet
   name: El Chalet
@@ -263,6 +273,7 @@
   bottom: reef
   level: int-adv
   notes: "Reef di lava ad Alcalá; lavora con le mareggiate invernali da NW/W."
+  sf: El-Chalet-Alcala
 
 - id: puntablanca
   name: Punta Blanca (K16)
@@ -280,6 +291,7 @@
   bottom: reef
   level: int-adv
   notes: "Picco di lava, meglio la sinistra, sezioni cave e intense. Margine ridotto con bassa marea. Ideale vento E leggero."
+  sf: Punta-Blanca_k-Sixteen
 
 # ───────────── Sud-ovest · Costa Adeje e Las Américas ─────────────
 - id: caleta
@@ -299,6 +311,7 @@
   bottom: reef
   level: int-adv
   notes: "Reef a sezioni, destra principale e sinistre vicino al paese. Tiene fino a 3–4 m."
+  sf: Derechadela-Caleta
 
 - id: izquierda
   name: La Izquierda
@@ -317,6 +330,7 @@
   bottom: reef
   level: adv
   notes: "Sinistra di reef tubolare, a sezioni con vento o bassa marea. Localismo noto."
+  sf: La-Izquierda
 
 - id: cartel
   name: La Derecha del Cartel
@@ -335,6 +349,7 @@
   bottom: reef
   level: int-adv
   notes: "Destra su lava davanti all'edificio Metropolis, sezioni lunghe. Molto affollata, serve esperienza sulle rocce."
+  sf: La-Derechadel-Cartel
 
 - id: palmeras
   name: Las Palmeras
@@ -353,6 +368,7 @@
   bottom: reef
   level: int
   notes: "Sinistra di lava lunga circa 100 m al centro di Las Américas. Alcune guide la chiamano Spanish Left."
+  sf: Playa-de-las-Americas
 
 - id: conquistador
   name: El Conquistador / Playa de Troya
@@ -371,6 +387,7 @@
   bottom: beach-reef
   level: beg-int
   notes: "Picco su roccia davanti all'hotel Conquistador, sinistra e destra. Molto frequentato da scuole e principianti."
+  sf: El-Conquistador
 
 - id: fitenia
   name: La Fitenia
@@ -389,6 +406,7 @@
   bottom: reef
   level: int-adv
   notes: "Picco di lava destra e sinistra, di solito piccolo: serve una tavola con volume. Usato dalle scuole."
+  sf: La-Fitenia
 
 # ───────────── Sud ─────────────
 - id: galletas
@@ -407,6 +425,7 @@
   bottom: reef
   level: int
   notes: "Reef nel paese di pescatori, lavora con mareggiate da S/SW."
+  sf: Las-Galletas
 
 - id: tejita
   name: La Tejita
@@ -441,6 +460,7 @@
   bottom: reef
   level: adv
   notes: "Sinistra corta, potente e tubolare su lava tagliente, vicino a La Tejita. Solo alta marea, pericolosa."
+  sf: La-Machacona
 
 - id: medano
   name: El Médano
@@ -459,6 +479,7 @@
   bottom: beach-reef
   level: int
   notes: "Spiaggia del paese con più picchi, onde di solito piccole. Alisei forti: è il regno del windsurf."
+  sf: El-Medano
 
 - id: poris
   name: Poris de Abona
@@ -476,3 +497,61 @@
   bottom: beach
   level: int
   notes: "Piccola baia sulla costa est, esposta agli alisei."
+  sf: Poris-de-Abona
+
+# ───────────── Aggiunti da surf-forecast.com (dicembre 2026) ─────────────
+# Posizione e preferenze dalla loro scheda (coordinate a 2 decimali, quindi approssimative).
+
+- id: hermanos
+  name: "Los Dos Hermanos"
+  area: "Nord · Bajamar"
+  lat: 28.57
+  lon: -16.31
+  coords: approx
+  model_point: laguna_n
+  faces: 0
+  swell_window: [290, 60]
+  offshore_dir: 180
+  size_m: [0.8, 3.0]
+  min_period: 10
+  tide: high
+  bottom: reef
+  level: adv
+  notes: "Reef vicino a Bajamar, dà il meglio con swell da N, vento da S e alta marea."
+  sf: Losdos-Hermanos
+
+- id: gaviotas
+  name: "Playa de Las Gaviotas"
+  area: "Est · Anaga (Santa Cruz)"
+  lat: 28.51
+  lon: -16.18
+  coords: approx
+  model_point: anaga_e
+  faces: 130
+  swell_window: [60, 210]
+  offshore_dir: 310
+  size_m: [0.5, 2.0]
+  min_period: 8
+  tide: mid
+  bottom: beach-reef
+  level: int
+  notes: "Spiaggia con reef sul versante est di Anaga, destre e sinistre. Lavora solo con swell da SE, poche volte l'anno."
+  sf: Las-Gaviotas_1
+
+- id: conchas
+  name: "Las Conchas"
+  area: "Ovest · Puerto de Santiago"
+  lat: 28.23
+  lon: -16.84
+  coords: approx
+  model_point: west
+  faces: 270
+  swell_window: [200, 340]
+  offshore_dir: 90
+  size_m: [0.8, 2.5]
+  min_period: 10
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Reef della costa ovest, molto costante con swell da NO e vento da E."
+  sf: Las-Conchas

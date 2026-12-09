@@ -53,9 +53,13 @@ Gli spot sono in [`src/spots/tenerife.yaml`](src/spots/tenerife.yaml) e [`src/sp
 
 Per uno spot nuovo, se nessun `model_point` esistente sta davanti alla sua costa, aggiungine uno in `config.yaml` 3–8 km al largo. Il test `test_model_points_are_in_front_of_their_spots` controlla che ogni punto sia davanti ai suoi spot.
 
-**Fuerteventura (23 spot):** nord (Corralejo, Lobos, Majanicho), El Cotillo, costa ovest (Esquinzo, Jarugo, Garcey, La Pared), Jandía e la costa est delle dune, da surfmarket.org e thesurfatlas.com. Non inseriti per posizione incerta: Las Salinas, La Concava, Rocky Point, La Caleta, Spew Pits. Molte coordinate del nord sono stimate (`coords: approx`).
+**Fuerteventura (32 spot):** nord (Corralejo, Lobos, Majanicho), El Cotillo, costa ovest (Esquinzo, Jarugo, Garcey, La Pared), Jandía e la costa est delle dune, da surfmarket.org e thesurfatlas.com; più Rocky Point, Suicides, Mejillones, Mechihonas, Yarro, Spew Pits, Glass Beach, Sotavento e Las Salinas dall'elenco di surf-forecast.com. Non inseriti per posizione incerta: La Concava, La Caleta. Molte coordinate del nord sono stimate (`coords: approx`).
 
-**Tenerife (27 spot):** i 20 della spec iniziale più La Bajeta, Playa del Arenal (Punta del Hidalgo), El Bollullo, Los Patos, La Caleta (Adeje), La Tejita e La Machacona, verificati su surfmarket.org e thesurfatlas.com.
+**Tenerife (27 spot):** i 20 della spec iniziale più La Bajeta, Playa del Arenal (Punta del Hidalgo), El Bollullo, Los Patos, La Caleta (Adeje), La Tejita e La Machacona, verificati su surfmarket.org e thesurfatlas.com; più Los Dos Hermanos, Playa de Las Gaviotas e Las Conchas dall'elenco di surf-forecast.com (30 spot).
+
+Il campo `sf` di uno spot è lo slug della sua scheda su surf-forecast.com (`/breaks/<sf>`): la pagina mostra il link "Previsione su surf-forecast" nel dettaglio e sulla mappa. Senza `sf` il link porta alla pagina dell'isola (`surf_forecast` in config.yaml). surf-forecast si legge solo a mano: il programma non scarica nulla da lì.
+
+**Energia:** il riquadro mostra la potenza dell'onda allo spot, P ≈ 0,49 · H² · T in kW per metro di fronte (verde da 8, giallo da 3). È una stima in acqua profonda e non coincide con la scala in kJ di surf-forecast.
 **Da localizzare prima di aggiungerli:** Las Conchas, Los dos Hermanos e San Borondón: le fonti non danno una posizione certa.
 **Coordinate da verificare** (`coords: approx`): almaciga, bajeta, arenal_hidalgo, martianez, patos, gigantes, chalet, caleta, gli spot di Las Américas, galletas, machacona, medano.
 

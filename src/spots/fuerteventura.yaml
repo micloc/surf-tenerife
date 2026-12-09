@@ -1,6 +1,6 @@
 # Spot di Fuerteventura. Stesso formato di tenerife.yaml.
 # Fonti: surfmarket.org (23 schede) e thesurfatlas.com, dicembre 2026; posizioni da OpenStreetMap dove indicato.
-# Non inseriti per posizione incerta: Las Salinas (Jandía), La Concava, Rocky Point, La Caleta, Spew Pits.
+# Non inseriti per posizione incerta: La Concava, La Caleta. Rocky Point, Spew Pits e Las Salinas sono in fondo, da surf-forecast.
 
 # ───────────── Nord · Corralejo e Lobos ─────────────
 - id: muelle
@@ -19,6 +19,7 @@
   bottom: reef
   level: int-adv
   notes: "Sinistra cava e veloce sulla lava accanto al molo, poca acqua con bassa marea. Affollata, attriti tra locali e stranieri."
+  sf: El-Muelle
 
 - id: lobos
   name: Isla de Lobos (La Derecha)
@@ -36,6 +37,7 @@
   bottom: point
   level: int-adv
   notes: "Destra lunghissima in tre sezioni (Marrajo compreso), tiene onde grandi. Barca o water-taxi da Corralejo. Localismo."
+  sf: Los-Lobos
 
 - id: punta_elena
   name: Punta Elena
@@ -70,6 +72,7 @@
   bottom: reef
   level: int-adv
   notes: "Sinistra potente sotto i mulini all'uscita di Corralejo, take-off forte. Riparata dal vento da ovest; più pericolosa con bassa marea."
+  sf: Bristol
 
 - id: generoso
   name: El Generoso
@@ -87,6 +90,7 @@
   bottom: reef
   level: int-adv
   notes: "Picco di lava: destra veloce con parete, sinistra più lunga e morbida. Meglio con bassa marea e vento da S."
+  sf: Genarosa
 
 # ───────────── Nord · Majanicho ─────────────
 - id: majanicho
@@ -105,6 +109,7 @@
   bottom: reef
   level: all
   notes: "Nella baia una destra e una sinistra adatte a longboard e principianti; fuori una destra lunga che vuole 2 m."
+  sf: Majanicho
 
 - id: hierro
   name: Izquierda del Hierro
@@ -122,6 +127,7 @@
   bottom: reef
   level: adv
   notes: "Sinistra lunga e di qualità con sezioni a tubo. Molto affollata nelle giornate buone, localismo."
+  sf: Heirro_Derechadelos-Alemanes
 
 - id: bubbles
   name: Bubbles (El Hierro)
@@ -139,6 +145,7 @@
   bottom: reef
   level: adv
   notes: "Destra corta, molto bassa ed esplosiva, tubi con buona mareggiata. Solo esperti."
+  sf: The-Bubble
 
 - id: alemanes
   name: Derecha de los Alemanes
@@ -156,6 +163,7 @@
   bottom: reef
   level: int-adv
   notes: "Destra lunga e veloce sulla lava accanto al Hierro: tubo in alto, seconda sezione più facile. Non per principianti."
+  sf: Los-Alemanes
 
 - id: punta_blanca_fv
   name: Punta Blanca (Fuerteventura)
@@ -208,6 +216,7 @@
   bottom: beach
   level: all
   notes: "Beach break sotto le scogliere sud del paese: picchi a cuneo, chiude con mare grosso. Scuole e principianti con onda piccola."
+  sf: Cotillo
 
 - id: esquinzo
   name: Playa de Esquinzo
@@ -225,6 +234,7 @@
   bottom: beach-reef
   level: int
   notes: "Sinistra su sabbia e reef alla foce del barranco. Si arriva in 4x4 o a piedi dal sentiero costiero. Pesante con bassa marea."
+  sf: Playade-Esquinzo_1
 
 - id: jarugo
   name: Playa de Jarugo
@@ -277,6 +287,7 @@
   bottom: beach-reef
   level: all
   notes: "Spiaggia tranquilla con scuole, buona per imparare con onda piccola; con mare più grosso onde corte e costanti. Correnti e rocce, meglio il lato nord."
+  sf: Playade-Pared
 
 # ───────────── Jandía ─────────────
 - id: cofete
@@ -295,6 +306,7 @@
   bottom: beach
   level: int
   notes: "Spiaggia di 14 km, strada sterrata, nessun servizio. Molto ventosa: lavora solo quando il vento cala."
+  sf: Cofete
 
 - id: punta_tigre
   name: Punta del Tigre
@@ -312,6 +324,7 @@
   bottom: reef
   level: int-adv
   notes: "Sinistra lunga e potente su reef con tubi, correnti e poca acqua. Solo surfisti esperti."
+  sf: Puntadel-Tigre
 
 - id: la_turbia
   name: La Turbia
@@ -347,6 +360,7 @@
   bottom: beach
   level: int
   notes: "Destra lunga su sabbia, di qualità ma incostante: vuole una forte mareggiata da NO che gira attorno a Jandía. Affollata quando lavora."
+  sf: Cruz-Roja
 
 # ───────────── Est · Corralejo dune ─────────────
 - id: flag
@@ -382,6 +396,7 @@
   bottom: beach-reef
   level: all
   notes: "Picchi su sabbia e roccia; spesso mare da vento onshore. Con swell da N onde divertenti. Kite e scuole."
+  sf: El-Burro
 
 - id: moro
   name: Playa del Moro
@@ -399,3 +414,168 @@
   bottom: beach
   level: all
   notes: "Spiaggia nel parco delle dune, di solito onda debole e molte scuole. D'inverno vuole una mareggiata grossa da N."
+
+# ───────────── Aggiunti da surf-forecast.com (dicembre 2026) ─────────────
+# Posizione e preferenze dalla loro scheda (coordinate a 2 decimali, quindi approssimative).
+
+- id: rocky_point
+  name: "Rocky Point (Bajo el Medio)"
+  area: "Nord-est · Corralejo"
+  lat: 28.73
+  lon: -13.86
+  coords: approx
+  model_point: fv_ne
+  faces: 350
+  swell_window: [270, 60]
+  offshore_dir: 215
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Reef in paese a Corralejo, destre e sinistre, con swell da NO e vento da SO."
+  sf: Rocky-Point_Bajodel-Medio
+
+- id: suicides
+  name: "Suicides"
+  area: "Nord · costa nord"
+  lat: 28.756
+  lon: -13.9
+  coords: approx
+  model_point: fv_north
+  faces: 0
+  swell_window: [280, 60]
+  offshore_dir: 180
+  size_m: [1.0, 3.0]
+  min_period: 10
+  tide: high
+  bottom: reef
+  level: adv
+  notes: "Destra su reef della costa nord, meglio con alta marea e vento da S-SSE."
+  sf: Suicides_2
+
+- id: mejillones
+  name: "Mejillones"
+  area: "Nord · costa nord"
+  lat: 28.75
+  lon: -13.91
+  coords: approx
+  model_point: fv_north
+  faces: 350
+  swell_window: [270, 50]
+  offshore_dir: 180
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: any
+  bottom: reef
+  level: int-adv
+  notes: "Reef della costa nord con swell da NO-NNO e vento da S."
+  sf: Mejillones
+
+- id: mechihonas
+  name: "Mechihonas"
+  area: "Nord · costa nord"
+  lat: 28.748
+  lon: -13.92
+  coords: approx
+  model_point: fv_north
+  faces: 350
+  swell_window: [270, 50]
+  offshore_dir: 180
+  size_m: [0.6, 2.5]
+  min_period: 9
+  tide: any
+  bottom: beach-reef
+  level: int
+  notes: "Destre e sinistre sulla costa nord, con swell da NNO e vento da S."
+  sf: Mechihonas
+
+- id: yarro
+  name: "Yarro"
+  area: "Nord · verso El Cotillo"
+  lat: 28.735
+  lon: -13.96
+  coords: approx
+  model_point: fv_north
+  faces: 340
+  swell_window: [270, 40]
+  offshore_dir: 170
+  size_m: [1.0, 3.0]
+  min_period: 10
+  tide: mid
+  bottom: reef
+  level: adv
+  notes: "Destra su reef, potente e costante con swell da NNO e vento da S."
+  sf: Yarro
+
+- id: spew_pits
+  name: "Spew Pits (Las Lagunas)"
+  area: "Nord-ovest · El Cotillo"
+  lat: 28.7
+  lon: -14.02
+  coords: approx
+  model_point: fv_nw
+  faces: 300
+  swell_window: [230, 20]
+  offshore_dir: 110
+  size_m: [1.0, 3.0]
+  min_period: 10
+  tide: mid
+  bottom: reef
+  level: adv
+  notes: "Sinistra cava su reef a nord di El Cotillo, con swell da NO e vento da E."
+  sf: Spew-Pits
+
+- id: glass_beach
+  name: "Glass Beach"
+  area: "Est · dune di Corralejo"
+  lat: 28.66
+  lon: -13.83
+  coords: approx
+  model_point: fv_east
+  faces: 80
+  swell_window: [0, 140]
+  offshore_dir: 260
+  size_m: [0.5, 2.0]
+  min_period: 7
+  tide: any
+  bottom: beach
+  level: all
+  notes: "Beach break delle Grandes Playas, destre e sinistre; serve swell da N-NE e vento da O."
+  sf: Glass-Beach
+
+- id: sotavento
+  name: "Sotavento"
+  area: "Sud · Jandía"
+  lat: 28.07
+  lon: -14.3
+  coords: approx
+  model_point: fv_south
+  faces: 140
+  swell_window: [90, 230]
+  offshore_dir: 320
+  size_m: [0.5, 2.0]
+  min_period: 8
+  tide: any
+  bottom: beach
+  level: all
+  notes: "Spiaggia del sud-est, lavora di rado con swell da S-SSO."
+  sf: Sotavento
+
+- id: salinas
+  name: "Las Salinas"
+  area: "Sud · Jandía"
+  lat: 28.06
+  lon: -14.41
+  coords: approx
+  model_point: fv_south
+  faces: 190
+  swell_window: [130, 250]
+  offshore_dir: 20
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: any
+  bottom: reef
+  level: int-adv
+  notes: "Destra su reef della costa sud di Jandía, con swell da S e vento da NE."
+  sf: Las-Salinas

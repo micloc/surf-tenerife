@@ -92,6 +92,7 @@ islands:
   # L'ordine qui è l'ordine del selettore nella pagina; la prima è quella predefinita.
   tenerife:
     name: Tenerife
+    surf_forecast: https://www.surf-forecast.com/regions/Tenerife
     spots: spots/tenerife.yaml
     # Punti in mare aperto (3–8 km al largo) da cui si prende l'onda. Gli spot vicini condividono un punto.
     model_points:
@@ -113,6 +114,7 @@ islands:
 
   fuerteventura:
     name: Fuerteventura
+    surf_forecast: https://www.surf-forecast.com/regions/Fuerteventura
     spots: spots/fuerteventura.yaml
     model_points:
       fv_north:   {lat: 28.80, lon: -13.93, name: "Costa nord (Majanicho)"}
