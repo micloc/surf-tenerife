@@ -101,6 +101,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:.85rem;min-width:
 /* mappa */
 #map{height:62vh;min-height:340px;max-height:620px;overflow:hidden}
 .slider{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+#sel-now{margin:0 0 8px;font-size:.9rem}
 .slider input{flex:1;accent-color:var(--accent);height:28px}
 .slider b{min-width:92px;text-align:right}
 .pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 system-ui,sans-serif;border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.45);color:var(--ink)}
@@ -156,14 +157,15 @@ details summary{cursor:pointer}
     <button class="tab" role="tab" id="v-list" aria-selected="true">Classifica</button>
     <button class="tab" role="tab" id="v-map" aria-selected="false">Mappa</button>
   </div>
+  <div class="tabs" id="seltabs" role="tablist" aria-label="Giorno"></div>
+  <div class="slider">
+    <button class="tab" id="sel-play" aria-label="Scorri le ore">▶</button>
+    <input type="range" id="sel-hour" min="0" max="10" step="1" value="0" aria-label="Ora">
+    <b id="sel-time">–</b>
+  </div>
+  <button class="tab" id="sel-now" hidden>↺ Torna ad adesso</button>
   <div id="list-view"><div class="card"><ol class="rank" id="rank"></ol></div></div>
   <div id="map-view" hidden>
-    <div class="tabs" id="maptabs" role="tablist"></div>
-    <div class="slider">
-      <button class="tab" id="map-play" aria-label="Scorri le ore">▶</button>
-      <input type="range" id="map-hour" min="0" max="10" step="1" value="0" aria-label="Ora">
-      <b id="map-time">–</b>
-    </div>
     <div id="map" class="card" role="region" aria-label="Mappa degli spot con il voto"></div>
     <div class="sub" id="map-msg">Tocca un cerchio per i dettagli. Il numero è il voto dello spot all'ora scelta.</div>
   </div>
@@ -265,7 +267,7 @@ function loadIsland(id){
     D = d;
     const now = canaryNow();
     gridDay = tideDay = Math.max(0, D.days.findIndex(x => x.date === now.date));
-    mapDay = mapIdx = null; resetMap();
+    selDay = selIdx = null; selLive = true; resetMap();
     renderHeader(); renderAll(); checkStale();
   }).catch(err => { $("#gen-line").innerHTML = `<span class="warn">Impossibile leggere i dati di ${esc(id)} (${esc(err.message)})</span>`; });
 }
@@ -296,12 +298,12 @@ function refHour(){
   return null;
 }
 
-function renderAll(){ if (!D) return; renderNow(); renderPlan(); renderGridTabs(); renderGrid(); renderTideTabs(); renderTides(); renderOverview(); setView(view); }
+function renderAll(){ if (!D) return; renderSel(); renderNow(); renderPlan(); renderGridTabs(); renderGrid(); renderTideTabs(); renderTides(); renderOverview(); setView(view); }
 
 // ───── vista mappa ─────
 // Leaflet si carica solo quando si apre la mappa, così la pagina resta leggera
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
-let view = store("surf-view") === "map" ? "map" : "list", mapDay = null, mapIdx = null;
+let view = store("surf-view") === "map" ? "map" : "list", selDay = null, selIdx = null, selLive = true;
 let map = null, markers = {}, leafletP = null, playTimer = null;
 
 // cambio isola: via i marker vecchi, la mappa si ricentra sul prossimo render
@@ -333,14 +335,8 @@ function setView(v){
   $("#v-map").setAttribute("aria-selected", v === "map");
   $("#list-view").hidden = v !== "list";
   $("#map-view").hidden = v !== "map";
-  if (v !== "map") { stopPlay(); return; }
-  if (!D) return;
-  if (mapDay == null) {             // la prima volta: l'ora di riferimento di "Adesso"
-    const ref = refHour();
-    mapDay = ref ? D.days.indexOf(ref.day) : 0;
-    mapIdx = ref ? ref.day.hours.indexOf(ref.key) : 0;
-  }
-  loadLeaflet().then(() => { initMap(); renderMapTabs(); renderMap(); })
+  if (v !== "map" || !D) return;
+  loadLeaflet().then(() => { initMap(); renderMap(); })
     .catch(e => { $("#map-msg").innerHTML = `<span class="warn">${esc(e.message)}</span>`; });
 }
 $("#v-list").addEventListener("click", () => setView("list"));
@@ -357,18 +353,34 @@ function initMap(){
   map.fitBounds(D.spots.map(s => [s.lat, s.lon]), {padding: [24, 24]});
 }
 
-function renderMapTabs(){
-  tabs($("#maptabs"), mapDay, i => {
-    const prevHour = D.days[mapDay].hours[mapIdx];
-    mapDay = i;
-    const hs = D.days[i].hours, same = prevHour ? hs.findIndex(h => h.slice(11) === prevHour.slice(11)) : -1;
-    mapIdx = same >= 0 ? same : 0;      // stessa ora del giorno, se c'è
-    renderMapTabs(); renderMap();
-  });
-  const r = $("#map-hour");
-  r.max = D.days[mapDay].hours.length - 1;
-  r.value = mapIdx;
+// ───── giorno e ora scelti: valgono sia per la classifica sia per la mappa ─────
+// selLive = segue l'ora attuale (o la prossima ora di luce); diventa false quando si sceglie a mano
+function syncLive(){
+  if (!selLive && selDay != null) return;
+  const ref = refHour();
+  selDay = ref ? D.days.indexOf(ref.day) : 0;
+  selIdx = ref ? ref.day.hours.indexOf(ref.key) : 0;
 }
+
+function renderSel(){
+  syncLive();
+  tabs($("#seltabs"), selDay, i => {
+    const prevHour = D.days[selDay].hours[selIdx];
+    selDay = i; selLive = false;
+    const hs = D.days[i].hours, same = prevHour ? hs.findIndex(h => h.slice(11) === prevHour.slice(11)) : -1;
+    selIdx = same >= 0 ? same : 0;      // stessa ora del giorno, se c'è
+    renderSelected();
+  });
+  const day = D.days[selDay], key = day.hours[selIdx];
+  const r = $("#sel-hour");
+  r.max = day.hours.length - 1;
+  r.value = selIdx;
+  $("#sel-time").textContent = `${day.short} · ${key ? key.slice(11, 16) : "–"}`;
+  $("#sel-now").hidden = selLive;
+}
+
+function renderSelected(){ renderSel(); renderNow(); renderMap(); renderOverview(); }
+function selKey(){ syncLive(); return D.days[selDay].hours[selIdx]; }
 
 function popupHtml(s, c, key){
   if (!c) return `<b>${esc(s.name)}</b><br><span class="sub">${esc(s.area)}</span><br>Nessun dato per quest'ora.`;
@@ -382,9 +394,7 @@ function popupHtml(s, c, key){
 
 function renderMap(){
   if (!map) return;
-  const day = D.days[mapDay], key = day.hours[mapIdx];
-  $("#map-time").textContent = `${day.short} · ${key ? key.slice(11, 16) : "–"}`;
-  $("#map-hour").value = mapIdx;
+  const key = selKey();
   const show = new Set(visibleSpots().map(s => s.id));
   for (const s of D.spots) {
     const c = (D.grid[s.id] || {})[key];
@@ -402,15 +412,17 @@ function renderMap(){
   }
 }
 
-$("#map-hour").addEventListener("input", e => { mapIdx = +e.target.value; renderMap(); });
-function stopPlay(){ if (playTimer) { clearInterval(playTimer); playTimer = null; $("#map-play").textContent = "▶"; } }
-$("#map-play").addEventListener("click", () => {
+$("#sel-hour").addEventListener("input", e => { selIdx = +e.target.value; selLive = false; renderSelected(); });
+$("#sel-now").addEventListener("click", () => { stopPlay(); selLive = true; renderSelected(); });
+function stopPlay(){ if (playTimer) { clearInterval(playTimer); playTimer = null; $("#sel-play").textContent = "▶"; } }
+$("#sel-play").addEventListener("click", () => {
   if (playTimer) return stopPlay();
-  $("#map-play").textContent = "⏸";
+  $("#sel-play").textContent = "⏸";
+  selLive = false;
   playTimer = setInterval(() => {
-    const n = D.days[mapDay].hours.length;
-    if (mapIdx >= n - 1) return stopPlay();
-    mapIdx++; renderMap();
+    const n = D.days[selDay].hours.length;
+    if (selIdx >= n - 1) return stopPlay();
+    selIdx++; renderSelected();
   }, 900);
 });
 
@@ -432,13 +444,18 @@ function factsHtml(c, compact){
     <span class="facts"><span>marea ${c.tl ? TIDE_IT[c.tl] : "?"}${c.tr == null ? "" : c.tr ? " salente ↗" : " calante ↘"}</span>${rel}</span>`;
 }
 
+const DAY_LONG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 function renderNow(){
-  const ref = refHour();
   const ol = $("#rank");
-  if (!ref) { ol.innerHTML = `<li class="row">Nessuna ora di luce nei dati.</li>`; return; }
-  const hh = ref.key.slice(11, 16);
-  $("#now-title").textContent = ref.live ? `Adesso (${hh})` : `Prossima ora di luce: ${ref.day.label.toLowerCase()} alle ${hh}`;
-  const rows = visibleSpots().map(s => ({s, c: (D.grid[s.id] || {})[ref.key]})).filter(x => x.c && x.c.s > 0)
+  const key = selKey();
+  if (!key) { ol.innerHTML = `<li class="row">Nessuna ora di luce nei dati.</li>`; return; }
+  const hh = key.slice(11, 16), now = canaryNow(), date = key.slice(0, 10);
+  const nd = new Date(now.date + "T12:00:00Z"); nd.setUTCDate(nd.getUTCDate() + 1);
+  const dayName = date === now.date ? "oggi" : date === nd.toISOString().slice(0, 10) ? "domani"
+    : `${DAY_LONG[new Date(date + "T12:00:00Z").getUTCDay()]} ${+date.slice(8)}`;
+  $("#now-title").textContent = key === now.key ? `Adesso (${hh})`
+    : selLive ? `Prossima ora di luce: ${dayName} alle ${hh}` : `${dayName[0].toUpperCase() + dayName.slice(1)} alle ${hh}`;
+  const rows = visibleSpots().map(s => ({s, c: (D.grid[s.id] || {})[key]})).filter(x => x.c && x.c.s > 0)
     .sort((a, b) => b.c.s - a.c.s).slice(0, D.top_n);
   if (!rows.length) { ol.innerHTML = `<li class="row">Nessuno spot surfabile per questo livello in quest'ora.</li>`; return; }
   ol.innerHTML = rows.map((x, i) => {
@@ -578,13 +595,13 @@ function renderTides(){
 }
 
 function renderOverview(){
-  const ref = refHour();
-  if (!ref) return;
-  $("#ov-time").textContent = `Mareggiate al largo, ${ref.day.label.toLowerCase()} alle ${ref.key.slice(11, 16)} (mediana dei modelli)`;
+  const key = selKey();
+  if (!key) return;
+  $("#ov-time").textContent = `Mareggiate al largo, ${D.days[selDay].short} alle ${key.slice(11, 16)} (mediana dei modelli) · segue giorno e ora scelti sopra`;
   const KIND = {swell1: "swell", swell2: "swell 2", wind: "mare da vento", total: "onda totale"};
   $("#overview").innerHTML = `<thead><tr><th>Zona</th><th>Onda totale</th><th>Componenti</th></tr></thead><tbody>` +
     D.overview.map(o => {
-      const w = o.hours[ref.key];
+      const w = o.hours[key];
       if (!w) return "";
       const rng = w.n > 1 ? ` <span class="sub">(${num(w.min)}–${num(w.max)}, ${w.n} modelli)</span>` : ` <span class="sub">(1 modello)</span>`;
       return `<tr><td>${esc(o.name)}${w.sst == null ? "" : `<br><span class="sub">acqua ${num(w.sst)} °C</span>`}</td><td><b>${num(w.total_h)} m</b> ${arrow(w.total_dir)}${card(w.total_dir)}${rng}</td>
