@@ -38,11 +38,15 @@ jobs:
       - name: Test (offline)
         run: python -m pytest -q
 
-      - name: Scarica i dati e genera la pagina
-        # esce con codice 2 se falliscono tutte le fonti d'onda: niente deploy, resta la pagina precedente
-        run: python -m src.main
+      - id: pages
+        uses: actions/configure-pages@v5
 
-      - uses: actions/configure-pages@v5
+      - name: Scarica i dati e genera la pagina
+        # un'isola senza dati d'onda riprende il suo data-<isola>.json già pubblicato;
+        # se nessuna isola ha dati esce con codice 2: niente deploy, resta la pagina precedente
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python -m src.main
 
       - uses: actions/upload-pages-artifact@v3
         with:

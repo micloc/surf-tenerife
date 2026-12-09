@@ -8,34 +8,45 @@ from src.build import accepted_wave_models, build, load_config, load_spots, wave
 from src.render import render
 from tests.synthetic import make_raw, top
 
-FIX = Path(__file__).parent / "fixtures" / "raw.json"
+FIXDIR = Path(__file__).parent / "fixtures"
 CFG = load_config()
-SPOTS = load_spots()
+SPOTS = load_spots(CFG, "tenerife")
+SPOTS_FV = load_spots(CFG, "fuerteventura")
+ISLANDS = list(CFG["islands"])
 
 
 @pytest.fixture(scope="module")
 def raw():
-    return json.loads(FIX.read_text(encoding="utf-8"))
+    return json.loads((FIXDIR / "raw-tenerife.json").read_text(encoding="utf-8"))
 
 
-def test_spots_file_is_consistent():
-    ids = [s["id"] for s in SPOTS]
+@pytest.mark.parametrize("island", ISLANDS)
+def test_spots_file_is_consistent(island):
+    spots = load_spots(CFG, island)
+    ids = [s["id"] for s in spots]
     assert len(ids) == len(set(ids))
-    for s in SPOTS:
-        assert s["model_point"] in CFG["model_points"], s["id"]
+    mps = CFG["islands"][island]["model_points"]
+    for s in spots:
+        assert s["model_point"] in mps, s["id"]
         assert s["size_m"][0] < s["size_m"][1]
         assert s["level"] in {"beg", "int", "adv", "int-adv", "beg-int", "all"}
+    assert all(any(s["model_point"] == mp for s in spots) for mp in mps), "model_point senza spot"
 
 
-def test_model_points_are_in_front_of_their_spots():
+@pytest.mark.parametrize("island", ISLANDS)
+def test_model_points_are_in_front_of_their_spots(island):
     """Con celle esattamente sui model_point il controllo del lato non deve scartare nulla."""
-    raw = make_raw(CFG, SPOTS, {"h": 1, "dir": 0, "t": 10}, {"speed": 10, "dir": 90})
-    _, excl = accepted_wave_models(raw, SPOTS, CFG)
+    spots = load_spots(CFG, island)
+    raw = make_raw(CFG, spots, {"h": 1, "dir": 0, "t": 10}, {"speed": 10, "dir": 90}, island=island)
+    _, excl = accepted_wave_models(raw, spots, CFG)
     assert not excl, excl
 
 
-def test_full_pipeline_offline(raw, tmp_path):
-    data = build(raw, SPOTS, CFG)
+@pytest.mark.parametrize("island", ISLANDS)
+def test_full_pipeline_offline(island, tmp_path):
+    raw = json.loads((FIXDIR / f"raw-{island}.json").read_text(encoding="utf-8"))
+    data = build(raw, load_spots(CFG, island), CFG)
+    assert data["island"] == island
     assert data["days"] and data["spots"]
     for sid, cells in data["grid"].items():
         assert cells, f"nessuna ora per {sid}"
@@ -46,9 +57,9 @@ def test_full_pipeline_offline(raw, tmp_path):
         for h in d["hours"]:
             assert "06:00" < h[11:16] < "19:00"
     assert data["tides"]["north"]["extremes"]
-    render(data, tmp_path)
-    assert "Surf Tenerife" in (tmp_path / "index.html").read_text(encoding="utf-8")
-    assert json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))["spots"]
+    render({island: data}, CFG, tmp_path)
+    assert "Surf " in (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert json.loads((tmp_path / f"data-{island}.json").read_text(encoding="utf-8"))["spots"]
     assert (tmp_path / "manifest.json").exists() and (tmp_path / "icon-192.png").exists()
 
 
@@ -118,3 +129,26 @@ def test_no_scores_at_night():
     data = build(raw, SPOTS, CFG)
     for cells in data["grid"].values():
         assert not any(k[11:13] in ("00", "03", "06", "19", "21", "23") for k in cells)
+
+
+# ─────────── plausibilità Fuerteventura ───────────
+NORTH_FV = {"majanicho", "hierro", "bubbles", "alemanes", "generoso", "bristol", "punta_elena",
+            "punta_blanca_fv", "muelle", "lobos"}
+WEST_FV = {"cotillo", "esquinzo", "jarugo", "garcey", "la_pared", "acid_drop"}
+
+
+def test_fv_north_swell_south_wind_favours_north_shore():
+    raw = make_raw(CFG, SPOTS_FV, {"h": 1.5, "dir": 0, "t": 12}, {"speed": 10, "dir": 180},
+                   island="fuerteventura")
+    data = build(raw, SPOTS_FV, CFG)
+    best, rows = top(data, "12:00")
+    assert sum(s["id"] in NORTH_FV for s in best) >= 4, [(round(x, 1), s["id"]) for x, s in rows[:8]]
+
+
+def test_fv_nw_swell_east_wind_favours_west_coast():
+    raw = make_raw(CFG, SPOTS_FV, {"h": 1.5, "dir": 300, "t": 13}, {"speed": 18, "dir": 80},
+                   island="fuerteventura")
+    data = build(raw, SPOTS_FV, CFG)
+    best, rows = top(data, "12:00")
+    assert sum(s["id"] in WEST_FV for s in best) >= 3, [(round(x, 1), s["id"]) for x, s in rows[:8]]
+    assert not any(s["area"].startswith("Est") for s in best)

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Surf Tenerife</title>
-<meta name="description" content="Dove surfare a Tenerife ora per ora: onda, vento e marea da più modelli.">
+<title>Surf Canarie</title>
+<meta name="description" content="Dove surfare alle Canarie ora per ora: onda, vento e marea da più modelli.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -42,6 +42,8 @@ select,button.tab{font:inherit;color:var(--ink);background:var(--card);border:1p
 button.tab{cursor:pointer;white-space:nowrap;flex:0 0 auto}
 button.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.tabs.island{margin:8px 0 4px}
+.tabs.island button.tab{font-weight:700;padding:8px 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px}
 .sub{color:var(--ink2);font-size:.88rem}
 /* Adesso */
@@ -126,11 +128,15 @@ details summary{cursor:pointer}
 <body>
 <main>
 <header>
-  <h1>Surf Tenerife</h1>
-  <div class="meta">aggiornato <b id="gen">{{ d.generated_hhmm }}</b> ({{ d.generated_local[:10] }}), prossimo ~{{ d.next_hhmm }} · ora delle Canarie</div>
-  <div class="stale" id="stale" role="alert">Dati vecchi: l'ultimo aggiornamento è di più di {{ d.stale_hours }} ore fa. Le previsioni potrebbero essere superate.</div>
-  {% set failed = d.sources | rejectattr('ok') | list %}
-  {% if failed %}<div class="meta warn">Fonti mancanti in questo run: {{ failed | map(attribute='name') | join(', ') }}</div>{% endif %}
+  <h1>Surf <span id="island-name">{{ islands[0].name }}</span></h1>
+  <div class="tabs island" role="tablist" aria-label="Isola">
+  {% for i in islands %}
+    <button class="tab" role="tab" data-island="{{ i.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ i.name }}</button>
+  {% endfor %}
+  </div>
+  <div class="meta" id="gen-line">caricamento…</div>
+  <div class="stale" id="stale" role="alert"></div>
+  <div class="meta warn" id="failed"></div>
   <div class="bar">
     <label for="level">Livello</label>
     <select id="level">
@@ -166,6 +172,8 @@ details summary{cursor:pointer}
 <section>
   <h2 id="plan-title">Il piano di oggi</h2>
   <div class="plan" id="plan"></div>
+  <h2 id="plan2-title">Il piano di domani</h2>
+  <div class="plan" id="plan2"></div>
 </section>
 
 <section>
@@ -190,18 +198,8 @@ details summary{cursor:pointer}
 
 <footer>
   <h2>Fonti e note</h2>
-  <ul>
-  {% for s in d.sources %}
-    <li><span class="{{ 'ok' if s.ok else 'ko' }}">{{ '✓' if s.ok else '✗' }}</span> {{ s.kind }} · {{ s.name }}{% if s.status != 'ok' %} — <span class="sub">{{ s.status }}</span>{% endif %}</li>
-  {% endfor %}
-    <li>Alba e tramonto: Open-Meteo Forecast API</li>
-    <li>Boe PORTUS e avvisi AEMET: non attivi (vedi README)</li>
-  </ul>
-  {% if d.excluded %}
-  <details><summary>Modelli esclusi per alcuni punti ({{ d.excluded | length }})</summary>
-    <ul>{% for e in d.excluded %}<li>{{ e }}</li>{% endfor %}</ul>
-  </details>
-  {% endif %}
+  <ul id="sources"></ul>
+  <details id="excluded-box" hidden><summary id="excluded-sum"></summary><ul id="excluded"></ul></details>
   <p><b>Metodo.</b> Per ogni zona si prende la mediana di più modelli d'onda (Open-Meteo Marine) in mare aperto e la si riporta allo spot secondo l'esposizione; il vento è la mediana di 5 modelli appena al largo dello spot, la marea viene da <code>sea_level_height_msl</code>. Il voto 0–10 è il prodotto di misura, vento, marea ed esposizione, con un bonus per il periodo lungo; l'affidabilità misura quanto i modelli divergono.</p>
   <p><b>Stima automatica: verifica sempre in spiaggia.</b> Coordinate ed esposizioni degli spot sono approssimate.</p>
 </footer>
@@ -210,9 +208,9 @@ details summary{cursor:pointer}
 <script>
 (function(){
 "use strict";
-const TZ = {{ d.timezone | tojson }};
-const GEN = {{ d.generated_at | tojson }};
-const STALE_H = {{ d.stale_hours | tojson }};
+const TZ = {{ timezone | tojson }};
+const STALE_H = {{ stale_hours | tojson }};
+const ISLANDS = {{ islands | tojson }};
 const COMPASS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
 const TIDE_IT = {low:"bassa", mid:"media", high:"alta"};
 const WIND_IT = {glassy:"glassy", offshore:"offshore", "cross-off":"cross-off", cross:"laterale", onshore:"onshore", "?":"?"};
@@ -238,23 +236,50 @@ function canaryNow(){
 }
 
 function checkStale(){
-  const age = (Date.now() - Date.parse(GEN)) / 3.6e6;
+  if (!D) return;
+  const age = (Date.now() - Date.parse(D.generated_at)) / 3.6e6;
   $("#stale").classList.toggle("on", age > STALE_H);
   if (age > STALE_H) $("#stale").textContent = `Dati vecchi: ultimo aggiornamento ${Math.floor(age)} ore fa (più di ${STALE_H}). Le previsioni potrebbero essere superate.`;
 }
-checkStale(); setInterval(checkStale, 60000);
+setInterval(checkStale, 60000);
 
 let D = null, level = store("surf-level") || "all", gridDay = 0, tideDay = 0;
 $("#level").value = level;
 $("#level").addEventListener("change", e => { level = e.target.value; store("surf-level", level); renderAll(); });
 
-fetch("data.json?v=" + encodeURIComponent(GEN)).then(r => r.json()).then(d => {
-  D = d;
-  const now = canaryNow();
-  const i = D.days.findIndex(x => x.date === now.date);
-  gridDay = tideDay = Math.max(0, i);
-  renderAll();
-}).catch(err => { $("#rank").innerHTML = `<li class="row warn">Impossibile leggere data.json (${esc(err.message)})</li>`; });
+// isola: dall'indirizzo (#fuerteventura), poi dall'ultima scelta, poi la prima della lista
+const islandIds = ISLANDS.map(i => i.id);
+let island = [location.hash.slice(1), store("surf-island")].find(x => islandIds.includes(x)) || islandIds[0];
+document.querySelectorAll("[data-island]").forEach(b => b.addEventListener("click", () => loadIsland(b.dataset.island)));
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (islandIds.includes(h) && h !== island) loadIsland(h); });
+
+function loadIsland(id){
+  island = id; store("surf-island", id);
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  document.querySelectorAll("[data-island]").forEach(b => b.setAttribute("aria-selected", b.dataset.island === id));
+  $("#island-name").textContent = ISLANDS.find(i => i.id === id).name;
+  document.title = "Surf " + ISLANDS.find(i => i.id === id).name;
+  $("#gen-line").textContent = "caricamento…";
+  fetch(`data-${id}.json?t=${Math.floor(Date.now() / 600000)}`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => {
+    if (island !== id) return;                  // nel frattempo è stata scelta un'altra isola
+    D = d;
+    const now = canaryNow();
+    gridDay = tideDay = Math.max(0, D.days.findIndex(x => x.date === now.date));
+    mapDay = mapIdx = null; resetMap();
+    renderHeader(); renderAll(); checkStale();
+  }).catch(err => { $("#gen-line").innerHTML = `<span class="warn">Impossibile leggere i dati di ${esc(id)} (${esc(err.message)})</span>`; });
+}
+
+function renderHeader(){
+  $("#gen-line").innerHTML = `aggiornato <b>${D.generated_hhmm}</b> (${D.generated_local.slice(0, 10)}), prossimo ~${D.next_hhmm} · ora delle Canarie`;
+  const failed = D.sources.filter(s => !s.ok);
+  $("#failed").textContent = failed.length ? "Fonti mancanti in questo run: " + failed.map(s => s.name).join(", ") : "";
+  $("#sources").innerHTML = D.sources.map(s => `<li><span class="${s.ok ? "ok" : "ko"}">${s.ok ? "✓" : "✗"}</span> ${esc(s.kind)} · ${esc(s.name)}${s.status !== "ok" ? ` — <span class="sub">${esc(s.status)}</span>` : ""}</li>`).join("")
+    + `<li>Alba e tramonto: Open-Meteo Forecast API</li><li>Boe PORTUS e avvisi AEMET: non attivi (vedi README)</li>`;
+  $("#excluded-box").hidden = !D.excluded.length;
+  $("#excluded-sum").textContent = `Modelli esclusi per alcuni punti (${D.excluded.length})`;
+  $("#excluded").innerHTML = D.excluded.map(e => `<li>${esc(e)}</li>`).join("");
+}
 
 function visibleSpots(){
   const allowed = LEVELS[level];
@@ -278,6 +303,14 @@ function renderAll(){ if (!D) return; renderNow(); renderPlan(); renderGridTabs(
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
 let view = store("surf-view") === "map" ? "map" : "list", mapDay = null, mapIdx = null;
 let map = null, markers = {}, leafletP = null, playTimer = null;
+
+// cambio isola: via i marker vecchi, la mappa si ricentra sul prossimo render
+function resetMap(){
+  stopPlay();
+  for (const m of Object.values(markers)) m.remove();
+  markers = {};
+  if (map) map.fitBounds(D.spots.map(s => [s.lat, s.lon]), {padding: [24, 24]});
+}
 
 function loadLeaflet(){
   if (window.L) return Promise.resolve();
@@ -382,7 +415,8 @@ $("#map-play").addEventListener("click", () => {
 });
 
 // qualità per colorare i riquadri: g = buono, m = medio, b = scarso
-const WIND_Q = {glassy: "g", offshore: "g", "cross-off": "g", cross: "m", onshore: "b", "?": ""};
+// il colore del vento segue il fattore vento del voto, che combina direzione e velocità
+const windQ = f => f == null ? "" : f >= 0.8 ? "g" : f >= 0.45 ? "m" : "b";
 const periodQ = t => t == null ? "" : t >= 12 ? "g" : t >= 9 ? "m" : "b";
 
 // riquadri grandi per onda, periodo e vento + riga piccola con marea e affidabilità
@@ -393,7 +427,7 @@ function factsHtml(c, compact){
   return `<span class="metrics${compact ? " compact" : ""}">
       <span class="m q-${c.f[0] >= 0.8 ? "g" : c.f[0] >= 0.4 ? "m" : "b"}" title="altezza utile allo spot, rispetto alla misura ideale"><span class="k">Onda</span><span class="v">${num(c.he)}<small> m</small></span><span class="x">al largo ${num(c.h)} m ${arrow(c.d)}${card(c.d)}</span></span>
       <span class="m q-${periodQ(T)}"><span class="k">Periodo</span><span class="v">${T ? Math.round(T) : "–"}<small> s</small></span><span class="x">${T >= 12 ? "swell lungo" : T >= 9 ? "swell medio" : "mare da vento"}</span></span>
-      <span class="m q-${WIND_Q[c.wl] || ""}"><span class="k">Vento</span><span class="v">${c.ws == null ? "–" : Math.round(c.ws)}<small> km/h</small></span><span class="x">${arrow(c.wd)}${card(c.wd)} · <b>${WIND_IT[c.wl] || ""}</b>${gust}</span></span>
+      <span class="m q-${windQ(c.f[1])}" title="fattore vento ${c.f[1]} (direzione e velocità)"><span class="k">Vento</span><span class="v">${c.ws == null ? "–" : Math.round(c.ws)}<small> km/h</small></span><span class="x">${arrow(c.wd)}${card(c.wd)} · <b>${WIND_IT[c.wl] || ""}</b>${gust}</span></span>
     </span>
     <span class="facts"><span>marea ${c.tl ? TIDE_IT[c.tl] : "?"}${c.tr == null ? "" : c.tr ? " salente ↗" : " calante ↘"}</span>${rel}</span>`;
 }
@@ -438,12 +472,20 @@ function slotHours(day, slot){
 function renderPlan(){
   const now = canaryNow();
   let di = Math.max(0, D.days.findIndex(x => x.date === now.date));
-  // dopo il tramonto il piano utile è quello di domani
+  // dopo il tramonto il primo piano utile è quello di domani
   if (D.days[di].hours.every(h => h < now.key) && D.days[di + 1]) di++;
-  const day = D.days[di];
-  $("#plan-title").textContent = day.date === now.date ? "Il piano di oggi" : `Il piano di ${day.label.toLowerCase()} (${day.short})`;
+  const tomorrow = d => { const t = new Date(now.date + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10) === d.date; };
+  const title = d => d.date === now.date ? "Il piano di oggi" : tomorrow(d) ? `Il piano di domani (${d.short})` : `Il piano di ${d.short}`;
+  $("#plan-title").textContent = title(D.days[di]);
+  $("#plan").innerHTML = planHtml(D.days[di], now);
+  const next = D.days[di + 1];
+  $("#plan2-title").hidden = $("#plan2").hidden = !next;
+  if (next) { $("#plan2-title").textContent = title(next); $("#plan2").innerHTML = planHtml(next, now); }
+}
+
+function planHtml(day, now){
   const spots = visibleSpots();
-  $("#plan").innerHTML = D.slots.map(slot => {
+  return D.slots.map(slot => {
     const hours = slotHours(day, slot);
     if (!hours.length) return "";
     const ranked = spots.map(s => {
@@ -549,6 +591,7 @@ function renderOverview(){
         <td>${w.components.map(c => `${KIND[c.kind]}: <b>${num(c.h)} m</b> ${c.t ? Math.round(c.t) + " s" : ""} ${card(c.dir)}`).join("<br>")}</td></tr>`;
     }).join("") + `</tbody>`;
 }
+loadIsland(island);
 })();
 </script>
 </body>

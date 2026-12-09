@@ -46,13 +46,17 @@ MANIFEST = {
 }
 
 
-def render(data: dict, out: Path) -> None:
+def render(datas: dict, cfg: dict, out: Path) -> None:
+    """datas: {isola: data}. Scrive un data-<isola>.json per isola e una sola pagina con il selettore."""
     out.mkdir(parents=True, exist_ok=True)
+    islands = [{"id": iid, "name": isl["name"]} for iid, isl in cfg["islands"].items() if iid in datas]
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
-    html = env.get_template("index.html.j2").render(d=data)
+    html = env.get_template("index.html.j2").render(
+        islands=islands, timezone=cfg["timezone"], stale_hours=cfg["stale_hours"])
     (out / "index.html").write_text(html, encoding="utf-8")
-    (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")),
-                                   encoding="utf-8")
+    for iid, data in datas.items():
+        (out / f"data-{iid}.json").write_text(
+            json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "manifest.json").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
     for s in (192, 512):
         p = out / f"icon-{s}.png"

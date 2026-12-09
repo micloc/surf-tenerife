@@ -5,7 +5,6 @@ forecast_days: 7
 stale_hours: 3          # oltre questa età la pagina mostra l'avviso rosso
 update_every_hours: 2
 
-island_center: [28.27, -16.60]   # serve a controllare su che lato dell'isola cade la cella di un modello
 
 models:
   # Verificati sulla Marine API il 2026-12-09. ECMWF dà solo l'onda totale (niente scomposizione swell).
@@ -89,20 +88,41 @@ ranking:
   top_n: 10
   slots: [["alba", 9], [9, 11], [11, 13], [13, 15], [15, 17], [17, "tramonto"]]
 
-# Punti in mare aperto (3–8 km al largo) da cui si prende l'onda. Gli spot vicini condividono un punto.
-model_points:
-  anaga_n:     {lat: 28.61, lon: -16.20, name: "Anaga nord"}
-  laguna_n:    {lat: 28.60, lon: -16.34, name: "La Laguna nord"}
-  orotava_n:   {lat: 28.45, lon: -16.53, name: "Puerto de la Cruz"}
-  realejos_nw: {lat: 28.43, lon: -16.64, name: "Los Realejos"}
-  west:        {lat: 28.22, lon: -16.90, name: "Costa ovest"}
-  americas_sw: {lat: 28.04, lon: -16.79, name: "Las Américas"}
-  south:       {lat: 27.96, lon: -16.65, name: "Las Galletas"}
-  southeast:   {lat: 28.00, lon: -16.52, name: "El Médano"}
-  east:        {lat: 28.15, lon: -16.37, name: "Costa est"}
-  anaga_e:     {lat: 28.52, lon: -16.10, name: "Anaga est"}
+islands:
+  # L'ordine qui è l'ordine del selettore nella pagina; la prima è quella predefinita.
+  tenerife:
+    name: Tenerife
+    spots: spots/tenerife.yaml
+    # Punti in mare aperto (3–8 km al largo) da cui si prende l'onda. Gli spot vicini condividono un punto.
+    model_points:
+      anaga_n:     {lat: 28.61, lon: -16.20, name: "Anaga nord"}
+      laguna_n:    {lat: 28.60, lon: -16.34, name: "La Laguna nord"}
+      orotava_n:   {lat: 28.45, lon: -16.53, name: "Puerto de la Cruz"}
+      realejos_nw: {lat: 28.43, lon: -16.64, name: "Los Realejos"}
+      west:        {lat: 28.22, lon: -16.90, name: "Costa ovest"}
+      americas_sw: {lat: 28.04, lon: -16.79, name: "Las Américas"}
+      south:       {lat: 27.96, lon: -16.65, name: "Las Galletas"}
+      southeast:   {lat: 28.00, lon: -16.52, name: "El Médano"}
+      east:        {lat: 28.15, lon: -16.37, name: "Costa est"}
+      anaga_e:     {lat: 28.52, lon: -16.10, name: "Anaga est"}
 
-# Stazioni di marea mostrate nella pagina (gli spot usano la marea del proprio model_point)
-tide_stations:
-  north: {lat: 28.43, lon: -16.55, name: "Nord · Puerto de la Cruz"}
-  south: {lat: 28.03, lon: -16.73, name: "Sud · Los Cristianos"}
+    # Stazioni di marea mostrate nella pagina (gli spot usano la marea del proprio model_point)
+    tide_stations:
+      north: {lat: 28.43, lon: -16.55, name: "Nord · Puerto de la Cruz"}
+      south: {lat: 28.03, lon: -16.73, name: "Sud · Los Cristianos"}
+
+  fuerteventura:
+    name: Fuerteventura
+    spots: spots/fuerteventura.yaml
+    model_points:
+      fv_north:   {lat: 28.80, lon: -13.93, name: "Costa nord (Majanicho)"}
+      fv_ne:      {lat: 28.79, lon: -13.82, name: "Corralejo e Lobos"}
+      fv_east:    {lat: 28.69, lon: -13.78, name: "Grandes Playas"}
+      fv_nw:      {lat: 28.71, lon: -14.08, name: "El Cotillo"}
+      fv_w:       {lat: 28.60, lon: -14.11, name: "Esquinzo e Jarugo"}
+      fv_wsw:     {lat: 28.28, lon: -14.28, name: "Garcey e La Pared"}
+      fv_jandia:  {lat: 28.13, lon: -14.47, name: "Jandía ovest"}
+      fv_south:   {lat: 28.02, lon: -14.30, name: "Morro Jable"}
+    tide_stations:
+      north: {lat: 28.78, lon: -13.87, name: "Nord · Corralejo"}
+      south: {lat: 28.02, lon: -14.35, name: "Sud · Morro Jable"}

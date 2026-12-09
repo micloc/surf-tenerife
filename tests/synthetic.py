@@ -12,14 +12,15 @@ def _times(days=2):
     return [(t0 + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(24 * days)]
 
 
-def make_raw(cfg, spots, swell, wind, tide_amp=0.8, days=2):
+def make_raw(cfg, spots, swell, wind, tide_amp=0.8, days=2, island="tenerife"):
     """swell: dict(h, dir, t) per lo swell primario; wind: dict(speed, dir, gust)."""
     times = _times(days)
     n = len(times)
-    ids = list(cfg["model_points"].keys())
+    isl = cfg["islands"][island]
+    ids = list(isl["model_points"].keys())
 
     def wave_loc(mp):
-        p = cfg["model_points"][mp]
+        p = isl["model_points"][mp]
         return {"latitude": p["lat"], "longitude": p["lon"], "hourly": {
             "time": times,
             "wave_height": [swell["h"]] * n, "wave_direction": [swell["dir"]] * n,
@@ -34,7 +35,7 @@ def make_raw(cfg, spots, swell, wind, tide_amp=0.8, days=2):
     # marea: 12h25m, bassa alle ~09:00 del primo giorno → a mezzogiorno è "media" salente
     def level(i):
         return -tide_amp * math.cos(2 * math.pi * (i - 9) / 12.42)
-    tide_pts = ids + list(cfg["tide_stations"].keys())
+    tide_pts = ids + list(isl["tide_stations"].keys())
     tide = {"points": tide_pts, "data": [{"hourly": {
         "time": times, "sea_level_height_msl": [round(level(i), 3) for i in range(n)],
         "sea_surface_temperature": [21.0] * n}} for _ in tide_pts]}
@@ -49,7 +50,7 @@ def make_raw(cfg, spots, swell, wind, tide_amp=0.8, days=2):
                           "sunset": [times[24 * d][:10] + "T18:10" for d in range(days)]}}
 
     return {
-        "fetched_at": f"{DATE}T08:07:00+00:00",
+        "island": island, "fetched_at": f"{DATE}T08:07:00+00:00",
         "model_point_ids": ids, "spot_ids": [s["id"] for s in spots],
         "wave": {"synthetic": [wave_loc(mp) for mp in ids]},
         "wind": {"synthetic": [wind_loc() for _ in spots]},

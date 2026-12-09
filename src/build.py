@@ -20,8 +20,8 @@ def load_config(path: Path | None = None) -> dict:
     return yaml.safe_load((path or SRC / "config.yaml").read_text(encoding="utf-8"))
 
 
-def load_spots(path: Path | None = None) -> list[dict]:
-    return yaml.safe_load((path or SRC / "spots.yaml").read_text(encoding="utf-8"))
+def load_spots(cfg: dict, island_id: str) -> list[dict]:
+    return yaml.safe_load((SRC / cfg["islands"][island_id]["spots"]).read_text(encoding="utf-8"))
 
 
 # ─────────── geometria ───────────
@@ -65,6 +65,7 @@ def _series(resp: dict, var: str) -> dict[str, float | None]:
 def accepted_wave_models(raw, spots, cfg) -> tuple[dict, list[str]]:
     """Per ogni model_point, i modelli la cui cella sta davanti agli spot. Ritorna (mappa, note esclusioni)."""
     gc = cfg["grid_check"]
+    mpts = cfg["islands"][raw["island"]]["model_points"]
     ids = raw["model_point_ids"]
     accepted = {mp: [] for mp in ids}
     excluded = []
@@ -78,12 +79,12 @@ def accepted_wave_models(raw, spots, cfg) -> tuple[dict, list[str]]:
         for model, locs in raw["wave"].items():
             r = locs[ids.index(mp)]
             if not any(v is not None for v in r.get("hourly", {}).get("wave_height", [])):
-                excluded.append(f"{model} @ {cfg['model_points'][mp]['name']}: nessun dato (null)")
+                excluded.append(f"{model} @ {mpts[mp]['name']}: nessun dato (null)")
                 continue
             b = bearing(lat, lon, r["latitude"], r["longitude"])
             d = dist_km(lat, lon, r["latitude"], r["longitude"])
             if S.ang_diff(b, faces) > gc["max_bearing_diff"] or d > gc["max_distance_km"]:
-                excluded.append(f"{model} @ {cfg['model_points'][mp]['name']}: cella "
+                excluded.append(f"{model} @ {mpts[mp]['name']}: cella "
                                 f"{r['latitude']:.2f}, {r['longitude']:.2f} sul lato sbagliato o lontana")
                 continue
             accepted[mp].append(model)
@@ -206,6 +207,8 @@ def tide_tables(raw) -> dict:
 # ─────────── tutto insieme ───────────
 def build(raw: dict, spots: list[dict], cfg: dict) -> dict:
     tz = ZoneInfo(cfg["timezone"])
+    island_id = raw["island"]
+    island = cfg["islands"][island_id]
     if not any(s["ok"] for s in raw["sources"] if s["kind"] == "onda"):
         raise RuntimeError("tutte le fonti d'onda sono fallite")
     accepted, excluded = accepted_wave_models(raw, spots, cfg)
@@ -259,11 +262,11 @@ def build(raw: dict, spots: list[dict], cfg: dict) -> dict:
             continue
         sst_series = tides.get(mp, {})
         sst = dict(zip(sst_series.get("times", []), sst_series.get("sst", [])))
-        overview.append({"id": mp, "name": cfg["model_points"][mp]["name"], "models": models,
+        overview.append({"id": mp, "name": island["model_points"][mp]["name"], "models": models,
                          "hours": {t: {**w, "sst": sst.get(t)} for t, w in waves[mp].items() if w}})
 
     stations = {}
-    for k, st in cfg["tide_stations"].items():
+    for k, st in island["tide_stations"].items():
         if k in tides:
             tt = tides[k]
             stations[k] = {"name": st["name"], "extremes": tt["extremes"],
@@ -275,6 +278,7 @@ def build(raw: dict, spots: list[dict], cfg: dict) -> dict:
     gen_loc = gen_utc.astimezone(tz)
     nxt = gen_loc + timedelta(hours=cfg["update_every_hours"])
     return {
+        "island": island_id, "island_name": island["name"],
         "generated_at": gen_utc.isoformat(timespec="seconds"),
         "generated_local": gen_loc.strftime("%Y-%m-%d %H:%M"),
         "generated_hhmm": gen_loc.strftime("%H:%M"),

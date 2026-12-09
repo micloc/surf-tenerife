@@ -78,14 +78,16 @@ def _cached_get(key: str, url: str, params: dict, http: dict, cache_dir: Path | 
         raise
 
 
-def fetch_all(spots: list[dict], cfg: dict, cache_dir: Path | None = None) -> dict:
+def fetch_all(spots: list[dict], cfg: dict, island_id: str, cache_dir: Path | None = None) -> dict:
+    island = cfg["islands"][island_id]
     tz = cfg["timezone"]
     days = cfg["forecast_days"]
     http = cfg["http"]
-    mp_ids = list(cfg["model_points"].keys())
-    mps = [cfg["model_points"][k] for k in mp_ids]
+    mp_ids = list(island["model_points"].keys())
+    mps = [island["model_points"][k] for k in mp_ids]
 
     raw = {
+        "island": island_id,
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model_point_ids": mp_ids,
         "spot_ids": [s["id"] for s in spots],
@@ -104,14 +106,14 @@ def fetch_all(spots: list[dict], cfg: dict, cache_dir: Path | None = None) -> di
             "timezone": tz, "forecast_days": days, "cell_selection": "sea",
         }
         try:
-            data, status = _cached_get(f"wave_{model}", MARINE_URL, params, http, cache_dir)
+            data, status = _cached_get(f"{island_id}_wave_{model}", MARINE_URL, params, http, cache_dir)
             raw["wave"][model] = data
             src(model, "onda", status, True)
         except RuntimeError as e:
             src(model, "onda", str(e), False)
 
     # Marea e temperatura dell'acqua: model_point + stazioni di marea
-    stations = cfg["tide_stations"]
+    stations = island["tide_stations"]
     tide_pts = mps + list(stations.values())
     params = {
         "latitude": ",".join(str(p["lat"]) for p in tide_pts),
@@ -120,7 +122,7 @@ def fetch_all(spots: list[dict], cfg: dict, cache_dir: Path | None = None) -> di
         "timezone": tz, "forecast_days": days, "cell_selection": "sea",
     }
     try:
-        data, status = _cached_get("tide", MARINE_URL, params, http, cache_dir)
+        data, status = _cached_get(f"{island_id}_tide", MARINE_URL, params, http, cache_dir)
         raw["tide"] = {"points": mp_ids + list(stations.keys()), "data": data}
         src(cfg["models"]["tide"], "marea", status, True)
     except RuntimeError as e:
@@ -138,7 +140,7 @@ def fetch_all(spots: list[dict], cfg: dict, cache_dir: Path | None = None) -> di
             "wind_speed_unit": "kmh",
         }
         try:
-            data, status = _cached_get(f"wind_{model}", FORECAST_URL, params, http, cache_dir)
+            data, status = _cached_get(f"{island_id}_wind_{model}", FORECAST_URL, params, http, cache_dir)
             raw["wind"][model] = data
             src(model, "vento", status, True)
         except RuntimeError as e:

@@ -1,6 +1,6 @@
-# Surf Tenerife
+# Surf Canarie (Tenerife e Fuerteventura)
 
-Sito statico per telefono che ogni 2 ore scarica onda, vento e marea per Tenerife da più modelli Open-Meteo e dice **dove surfare ora per ora**: i 10 spot migliori adesso, il piano della giornata a fasce di 2 ore, una griglia oraria per 7 giorni, le maree e quanto i modelli concordano.
+Sito statico per telefono che ogni 2 ore scarica onda, vento e marea per **Tenerife e Fuerteventura** da più modelli Open-Meteo e dice **dove surfare ora per ora**: i 10 spot migliori adesso (in lista o su mappa con slider orario), il piano di oggi e di domani a fasce di 2 ore, una griglia oraria per 7 giorni, le maree e quanto i modelli concordano. L'isola si sceglie in alto; l'indirizzo `…/#fuerteventura` apre direttamente quell'isola.
 
 Tutto gira su GitHub Actions e GitHub Pages: niente server, niente chiavi API.
 
@@ -20,17 +20,22 @@ Tutto gira su GitHub Actions e GitHub Pages: niente server, niente chiavi API.
   python -m src.main                 # scarica e genera site/
   python -m http.server 8765 -d site # poi apri http://localhost:8765
   ```
-- **Offline**, dai dati salvati: `python -m src.main --offline tests/fixtures/raw.json`
-- **Aggiornare le fixture** con una risposta reale: `python -m src.main --record tests/fixtures/raw.json`
+- **Una sola isola:** `python -m src.main --island fuerteventura`
+- **Offline**, dai dati salvati: `python -m src.main --offline tests/fixtures`
+- **Aggiornare le fixture** con una risposta reale: `python -m src.main --record tests/fixtures`
 - **Test:** `python -m pytest -q`
 
 I cron di GitHub hanno ritardi di 10–30 minuti; la pagina mostra sempre l'ora di generazione e un **avviso rosso se i dati hanno più di 3 ore**.
 
 **Attenzione:** GitHub disattiva i workflow pianificati dopo 60 giorni senza attività sul repository. Per riattivarli basta un commit o un run manuale.
 
+## Aggiungere un'isola
+
+In `src/config.yaml`, sotto `islands:`, aggiungi un blocco con `name`, `spots` (file in `src/spots/`), `model_points` (3–8 km al largo, uno per tratto di costa) e due `tide_stations` (`north` e `south`). Poi crea il file degli spot. Il selettore nella pagina e il workflow la prendono in automatico; i test `test_spots_file_is_consistent` e `test_model_points_are_in_front_of_their_spots` controllano la configurazione di ogni isola.
+
 ## Aggiungere o correggere uno spot
 
-Gli spot sono in [`src/spots.yaml`](src/spots.yaml). Campi principali:
+Gli spot sono in [`src/spots/tenerife.yaml`](src/spots/tenerife.yaml) e [`src/spots/fuerteventura.yaml`](src/spots/fuerteventura.yaml). Campi principali:
 
 | campo | significato |
 |---|---|
@@ -48,7 +53,9 @@ Gli spot sono in [`src/spots.yaml`](src/spots.yaml). Campi principali:
 
 Per uno spot nuovo, se nessun `model_point` esistente sta davanti alla sua costa, aggiungine uno in `config.yaml` 3–8 km al largo. Il test `test_model_points_are_in_front_of_their_spots` controlla che ogni punto sia davanti ai suoi spot.
 
-**Spot attuali (27):** i 20 della spec iniziale più La Bajeta, Playa del Arenal (Punta del Hidalgo), El Bollullo, Los Patos, La Caleta (Adeje), La Tejita e La Machacona, verificati su surfmarket.org e thesurfatlas.com.
+**Fuerteventura (23 spot):** nord (Corralejo, Lobos, Majanicho), El Cotillo, costa ovest (Esquinzo, Jarugo, Garcey, La Pared), Jandía e la costa est delle dune, da surfmarket.org e thesurfatlas.com. Non inseriti per posizione incerta: Las Salinas, La Concava, Rocky Point, La Caleta, Spew Pits. Molte coordinate del nord sono stimate (`coords: approx`).
+
+**Tenerife (27 spot):** i 20 della spec iniziale più La Bajeta, Playa del Arenal (Punta del Hidalgo), El Bollullo, Los Patos, La Caleta (Adeje), La Tejita e La Machacona, verificati su surfmarket.org e thesurfatlas.com.
 **Da localizzare prima di aggiungerli:** Las Conchas, Los dos Hermanos e San Borondón: le fonti non danno una posizione certa.
 **Coordinate da verificare** (`coords: approx`): almaciga, bajeta, arenal_hidalgo, martianez, patos, gigantes, chalet, caleta, gli spot di Las Américas, galletas, machacona, medano.
 
@@ -65,7 +72,8 @@ Per ogni spot e ogni ora di luce (alba −30 min → tramonto +15 min):
 3. **Vento:** glassy < 6 km/h; offshore 1,0 (cala oltre 25 km/h); cross-offshore 0,85; laterale da 0,6 a 0,3; onshore da 0,5 a 0,2; −10% con raffiche forti.
 4. **Marea:** fase 0–1 tra bassa e alta; 1,0 se è quella preferita, 0,75 se adiacente, 0,5 se opposta; +5% su reef con marea salente.
 5. **Voto** = 10 × misura × vento × marea × esposizione × bonus periodo, al massimo 10.
-6. **Affidabilità:** coefficiente di variazione dell'altezza d'onda tra i modelli (alta < 15%, media 15–30%, bassa > 30%) e della velocità del vento. Con affidabilità bassa compare ⚠ e il voto non riceve bonus.
+6. **Colori dei riquadri:** onda dal fattore misura, periodo da 12 s (verde) / 9 s (giallo), vento dal fattore vento del voto, che combina direzione e velocità (verde ≥ 0,8, giallo ≥ 0,45, rosso sotto).
+7. **Affidabilità:** coefficiente di variazione dell'altezza d'onda tra i modelli (alta < 15%, media 15–30%, bassa > 30%) e della velocità del vento. Con affidabilità bassa compare ⚠ e il voto non riceve bonus.
 
 ## Fonti
 
@@ -86,14 +94,14 @@ Note dalla verifica dei modelli (dicembre 2026):
 - `knmi_seamless` e `dmi_seamless` restituiscono gli stessi valori di ECMWF a Tenerife: esclusi per non contarlo due volte.
 - Il vento si prende circa 1 km al largo di ogni spot a quota 0: le coordinate a terra davano il vento della collina (quota 400 m).
 
-Se una fonte fallisce il run continua con le altre e la pagina elenca le fonti mancanti; una risposta in cache vecchia al massimo 6 ore sostituisce la fonte fallita. Se falliscono **tutte** le fonti d'onda, il run esce con errore e resta online la pagina precedente.
+Se una fonte fallisce il run continua con le altre e la pagina elenca le fonti mancanti; una risposta in cache vecchia al massimo 6 ore sostituisce la fonte fallita. Se per un'isola falliscono **tutte** le fonti d'onda, si riprendono i suoi dati già pubblicati (la pagina li segnala come vecchi). Se nessuna isola ha dati, il run esce con errore e resta online la pagina precedente.
 
 ## Struttura
 
 ```
 .github/workflows/update.yml   cron ogni 2 h + run manuale, deploy su Pages
 src/config.yaml                parametri di calibrazione e modelli
-src/spots.yaml                 database degli spot
+src/spots/<isola>.yaml         database degli spot per isola
 src/fetch.py                   download con retry e cache
 src/tides.py                   alte e basse maree al minuto, fase
 src/score.py                   fattori, voto, affidabilità, note
