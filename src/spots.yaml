@@ -1,0 +1,478 @@
+# Database degli spot. Direzioni in gradi: faces = dove guarda lo spot (verso il mare);
+# swell_window = direzioni DA CUI arriva l'onda che entra, da [inizio, fine] in senso orario;
+# offshore_dir = direzione DA CUI soffia il vento ideale.
+# coords: osm = posizione presa da OpenStreetMap (spiaggia o capo), approx = stima da verificare.
+# Fonti per esposizione, marea e livello: spec iniziale, surfmarket.org, thesurfatlas.com (dicembre 2026).
+
+# ───────────── Nord-est · Anaga ─────────────
+- id: almaciga
+  name: La Derecha de Almáciga
+  area: Nord-est · Anaga
+  lat: 28.5725
+  lon: -16.1975
+  coords: approx
+  model_point: anaga_n
+  faces: 0
+  swell_window: [280, 70]
+  offshore_dir: 180
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: [mid, high]
+  bottom: reef
+  level: int-adv
+  notes: "Destra su fondo di sabbia e ciottoli riparata da un frangiflutti; a volte tubi. Remota, circa un'ora da Santa Cruz."
+
+- id: benijo
+  name: Benijo
+  area: Nord-est · Anaga
+  lat: 28.5762
+  lon: -16.1851
+  coords: osm
+  model_point: anaga_n
+  faces: 10
+  swell_window: [285, 75]
+  offshore_dir: 190
+  size_m: [0.6, 2.0]
+  min_period: 9
+  tide: mid
+  bottom: beach-reef
+  level: int
+  notes: "Spiaggia selvaggia di sabbia nera sotto le scogliere; con mare grosso corrente forte e onda che chiude."
+
+- id: roque
+  name: El Roque (Taganana)
+  area: Nord-est · Anaga
+  lat: 28.5697
+  lon: -16.2047
+  coords: osm
+  model_point: anaga_n
+  faces: 350
+  swell_window: [275, 60]
+  offshore_dir: 170
+  size_m: [0.6, 1.8]
+  min_period: 9
+  tide: mid
+  bottom: beach
+  level: int
+  notes: "Baia aperta sotto Taganana: picchi a A e cunei. Con le mareggiate grosse d'inverno diventa una lavatrice."
+
+- id: igueste
+  name: Igueste de San Andrés
+  area: Est · Santa Cruz
+  lat: 28.5257
+  lon: -16.1549
+  coords: osm
+  model_point: anaga_e
+  faces: 80
+  swell_window: [20, 190]
+  offshore_dir: 260
+  size_m: [0.6, 2.0]
+  min_period: 8
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Sinistra lunga su sassi. Serve una buona mareggiata da S/SE, non lavora tutto l'anno."
+
+# ───────────── Nord-est · La Laguna ─────────────
+- id: bajamar
+  name: Bajamar (El Lobo / El Charco)
+  area: Nord-est · La Laguna
+  lat: 28.5538
+  lon: -16.3457
+  coords: osm
+  model_point: laguna_n
+  faces: 330
+  swell_window: [260, 40]
+  offshore_dir: 150
+  size_m: [1.0, 3.0]
+  min_period: 10
+  tide: [mid, high]
+  bottom: reef
+  level: adv
+  notes: "Reef davanti al paese, take-off veloci e spalle potenti. El Charco è poco profondo con bassa marea."
+
+- id: bajeta
+  name: La Bajeta (Fuera de la Bajeta)
+  area: Nord-est · Punta de Altagay
+  lat: 28.5600
+  lon: -16.3380
+  coords: approx
+  model_point: laguna_n
+  faces: 340
+  swell_window: [270, 45]
+  offshore_dir: 160
+  size_m: [1.2, 3.5]
+  min_period: 11
+  tide: high
+  bottom: reef
+  level: adv
+  notes: "Destra di reef molto potente e cava, take-off impegnativo. Localismo forte, rocce scivolose. Solo esperti."
+
+- id: hidalgo
+  name: Punta del Hidalgo (El Roquete)
+  area: Nord-est · La Laguna
+  lat: 28.5770
+  lon: -16.3296
+  coords: osm
+  model_point: laguna_n
+  faces: 345
+  swell_window: [270, 50]
+  offshore_dir: 165
+  size_m: [1.0, 3.0]
+  min_period: 10
+  tide: [low, mid]
+  bottom: point
+  level: adv
+  notes: "Sinistra di reef con pareti lunghe e possibilità di tubo. Una delle onde migliori dell'isola, affollata."
+
+- id: arenal_hidalgo
+  name: Playa del Arenal (Punta del Hidalgo)
+  area: Nord-est · La Laguna
+  lat: 28.5705
+  lon: -16.3250
+  coords: approx
+  model_point: laguna_n
+  faces: 350
+  swell_window: [275, 55]
+  offshore_dir: 160
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: any
+  bottom: beach-reef
+  level: int-adv
+  notes: "Picco su sabbia e rocce, di solito meglio la destra; la sinistra finisce in un canale profondo. Molto esposta."
+
+# ───────────── Nord · Puerto de la Cruz e La Orotava ─────────────
+- id: martianez
+  name: Playa de Martiánez
+  area: Nord · Puerto de la Cruz
+  lat: 28.4178
+  lon: -16.5395
+  coords: approx
+  model_point: orotava_n
+  faces: 0
+  swell_window: [285, 60]
+  offshore_dir: 180
+  size_m: [0.6, 2.0]
+  min_period: 8
+  tide: mid
+  bottom: beach-reef
+  level: all
+  notes: "Baia accanto alle piscine, riparata dal frangiflutti: onde lunghe da longboard, adatta a chi impara."
+
+- id: jardin
+  name: Playa Jardín / Punta Brava
+  area: Nord · Puerto de la Cruz
+  lat: 28.4126
+  lon: -16.5598
+  coords: osm
+  model_point: orotava_n
+  faces: 330
+  swell_window: [265, 30]
+  offshore_dir: 150
+  size_m: [0.6, 2.0]
+  min_period: 8
+  tide: [low, mid]
+  bottom: beach
+  level: int
+  notes: "Beach break di sabbia nera; chiude spesso con mare grosso."
+
+- id: bollullo
+  name: El Bollullo
+  area: Nord · La Orotava
+  lat: 28.4186
+  lon: -16.5185
+  coords: osm
+  model_point: orotava_n
+  faces: 350
+  swell_window: [280, 50]
+  offshore_dir: 170
+  size_m: [0.8, 2.0]
+  min_period: 9
+  tide: mid
+  bottom: beach
+  level: int
+  notes: "Spiaggetta sotto la scogliera, lavora quando sale la mareggiata da nord. Los Patos vicino di solito è meglio."
+
+- id: patos
+  name: Los Patos
+  area: Nord · La Orotava
+  lat: 28.4205
+  lon: -16.5070
+  coords: approx
+  model_point: orotava_n
+  faces: 350
+  swell_window: [280, 50]
+  offshore_dir: 170
+  size_m: [1.0, 3.0]
+  min_period: 9
+  tide: any
+  bottom: beach-reef
+  level: int-adv
+  notes: "Baia di sabbia nera sotto pareti verticali, si scende a piedi. Tiene onde grandi; correnti forti."
+
+# ───────────── Nord-ovest ─────────────
+- id: socorro
+  name: Playa del Socorro
+  area: Nord-ovest · Los Realejos
+  lat: 28.3943
+  lon: -16.6030
+  coords: osm
+  model_point: realejos_nw
+  faces: 315
+  swell_window: [250, 20]
+  offshore_dir: 135
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: mid
+  bottom: beach-reef
+  level: int-adv
+  notes: "Beach break potente con rocce, onde veloci e cave. Corrente forte con mareggiata grossa. Locali numerosi."
+
+# ───────────── Ovest ─────────────
+- id: gigantes
+  name: Los Gigantes
+  area: Ovest
+  lat: 28.2445
+  lon: -16.8420
+  coords: approx
+  model_point: west
+  faces: 270
+  swell_window: [200, 330]
+  offshore_dir: 90
+  size_m: [0.5, 1.5]
+  min_period: 8
+  tide: mid
+  bottom: beach
+  level: int
+  notes: "Spiaggia sotto le scogliere, riparata dal nord."
+
+- id: chalet
+  name: El Chalet
+  area: Ovest · Alcalá (Guía de Isora)
+  lat: 28.2050
+  lon: -16.8320
+  coords: approx
+  model_point: west
+  faces: 280
+  swell_window: [200, 340]
+  offshore_dir: 100
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: [mid, high]
+  bottom: reef
+  level: int-adv
+  notes: "Reef di lava ad Alcalá; lavora con le mareggiate invernali da NW/W."
+
+- id: puntablanca
+  name: Punta Blanca (K16)
+  area: Ovest · Alcalá
+  lat: 28.2126
+  lon: -16.8382
+  coords: osm
+  model_point: west
+  faces: 265
+  swell_window: [190, 330]
+  offshore_dir: 85
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Picco di lava, meglio la sinistra, sezioni cave e intense. Margine ridotto con bassa marea. Ideale vento E leggero."
+
+# ───────────── Sud-ovest · Costa Adeje e Las Américas ─────────────
+- id: caleta
+  name: La Caleta (Adeje)
+  area: Sud-ovest · Costa Adeje
+  lat: 28.0990
+  lon: -16.7560
+  coords: approx
+  model_point: americas_sw
+  faces: 240
+  swell_window: [160, 315]
+  wrap_factor: 0.5
+  offshore_dir: 80
+  size_m: [1.2, 3.5]
+  min_period: 10
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Reef a sezioni, destra principale e sinistre vicino al paese. Tiene fino a 3–4 m."
+
+- id: izquierda
+  name: La Izquierda
+  area: Sud-ovest · Las Américas
+  lat: 28.0620
+  lon: -16.7335
+  coords: approx
+  model_point: americas_sw
+  faces: 225
+  swell_window: [150, 315]
+  wrap_factor: 0.5
+  offshore_dir: 45
+  size_m: [0.8, 2.5]
+  min_period: 9
+  tide: [mid, high]
+  bottom: reef
+  level: adv
+  notes: "Sinistra di reef tubolare, a sezioni con vento o bassa marea. Localismo noto."
+
+- id: cartel
+  name: La Derecha del Cartel
+  area: Sud-ovest · Las Américas
+  lat: 28.0650
+  lon: -16.7345
+  coords: approx
+  model_point: americas_sw
+  faces: 230
+  swell_window: [150, 315]
+  wrap_factor: 0.5
+  offshore_dir: 50
+  size_m: [0.8, 2.2]
+  min_period: 9
+  tide: any
+  bottom: reef
+  level: int-adv
+  notes: "Destra su lava davanti all'edificio Metropolis, sezioni lunghe. Molto affollata, serve esperienza sulle rocce."
+
+- id: palmeras
+  name: Las Palmeras
+  area: Sud-ovest · Las Américas
+  lat: 28.0680
+  lon: -16.7340
+  coords: approx
+  model_point: americas_sw
+  faces: 235
+  swell_window: [155, 315]
+  wrap_factor: 0.5
+  offshore_dir: 55
+  size_m: [0.5, 1.8]
+  min_period: 8
+  tide: mid
+  bottom: reef
+  level: int
+  notes: "Sinistra di lava lunga circa 100 m al centro di Las Américas. Alcune guide la chiamano Spanish Left."
+
+- id: conquistador
+  name: El Conquistador / Playa de Troya
+  area: Sud-ovest · Las Américas
+  lat: 28.0710
+  lon: -16.7330
+  coords: approx
+  model_point: americas_sw
+  faces: 240
+  swell_window: [160, 315]
+  wrap_factor: 0.5
+  offshore_dir: 60
+  size_m: [0.4, 1.5]
+  min_period: 8
+  tide: any
+  bottom: beach-reef
+  level: beg-int
+  notes: "Picco su roccia davanti all'hotel Conquistador, sinistra e destra. Molto frequentato da scuole e principianti."
+
+- id: fitenia
+  name: La Fitenia
+  area: Sud-ovest · Las Américas
+  lat: 28.0560
+  lon: -16.7300
+  coords: approx
+  model_point: americas_sw
+  faces: 200
+  swell_window: [130, 310]
+  wrap_factor: 0.5
+  offshore_dir: 20
+  size_m: [0.6, 2.0]
+  min_period: 8
+  tide: mid
+  bottom: reef
+  level: int-adv
+  notes: "Picco di lava destra e sinistra, di solito piccolo: serve una tavola con volume. Usato dalle scuole."
+
+# ───────────── Sud ─────────────
+- id: galletas
+  name: Las Galletas
+  area: Sud · Arona
+  lat: 28.0073
+  lon: -16.6600
+  coords: approx
+  model_point: south
+  faces: 180
+  swell_window: [110, 260]
+  offshore_dir: 0
+  size_m: [0.5, 1.8]
+  min_period: 8
+  tide: mid
+  bottom: reef
+  level: int
+  notes: "Reef nel paese di pescatori, lavora con mareggiate da S/SW."
+
+- id: tejita
+  name: La Tejita
+  area: Sud-est · El Médano
+  lat: 28.0291
+  lon: -16.5514
+  coords: osm
+  model_point: southeast
+  faces: 180
+  swell_window: [110, 250]
+  offshore_dir: 0
+  size_m: [0.5, 1.8]
+  min_period: 8
+  tide: any
+  bottom: beach-reef
+  level: int
+  notes: "Spiaggia sotto la Montaña Roja; sinistra corta e veloce all'estremità est. Meglio in estate."
+
+- id: machacona
+  name: La Machacona
+  area: Sud-est · El Médano
+  lat: 28.0300
+  lon: -16.5580
+  coords: approx
+  model_point: southeast
+  faces: 170
+  swell_window: [100, 240]
+  offshore_dir: 350
+  size_m: [0.8, 2.0]
+  min_period: 9
+  tide: high
+  bottom: reef
+  level: adv
+  notes: "Sinistra corta, potente e tubolare su lava tagliente, vicino a La Tejita. Solo alta marea, pericolosa."
+
+- id: medano
+  name: El Médano
+  area: Sud-est · Granadilla
+  lat: 28.0455
+  lon: -16.5360
+  coords: approx
+  model_point: southeast
+  faces: 135
+  swell_window: [80, 240]
+  wrap_factor: 0.5
+  offshore_dir: 315
+  size_m: [0.5, 1.8]
+  min_period: 7
+  tide: any
+  bottom: beach-reef
+  level: int
+  notes: "Spiaggia del paese con più picchi, onde di solito piccole. Alisei forti: è il regno del windsurf."
+
+- id: poris
+  name: Poris de Abona
+  area: Est · Arico
+  lat: 28.1641
+  lon: -16.4326
+  coords: osm
+  model_point: east
+  faces: 100
+  swell_window: [30, 180]
+  offshore_dir: 280
+  size_m: [0.5, 1.5]
+  min_period: 8
+  tide: mid
+  bottom: beach
+  level: int
+  notes: "Piccola baia sulla costa est, esposta agli alisei."

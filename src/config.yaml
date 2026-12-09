@@ -1,0 +1,108 @@
+# Tutti i parametri di calibrazione. Modifica qui, non nel codice.
+
+timezone: Atlantic/Canary
+forecast_days: 7
+stale_hours: 3          # oltre questa età la pagina mostra l'avviso rosso
+update_every_hours: 2
+
+island_center: [28.27, -16.60]   # serve a controllare su che lato dell'isola cade la cella di un modello
+
+models:
+  # Verificati sulla Marine API il 2026-12-09. ECMWF dà solo l'onda totale (niente scomposizione swell).
+  # dwd_ewam non copre le Canarie (errore 400), quindi non c'è.
+  wave: [meteofrance_wave, ncep_gfswave016, ncep_gfswave025, dwd_gwam, ecmwf_wam025]
+  # Verificati sulla Forecast API. knmi/dmi restituiscono gli stessi valori di ECMWF: esclusi.
+  wind: [ecmwf_ifs, icon_seamless, gfs_seamless, meteofrance_seamless, ukmo_seamless]
+  tide: meteofrance_currents     # sea_level_height_msl + temperatura dell'acqua
+
+grid_check:
+  # La cella restituita da un modello deve stare davanti agli spot che la usano:
+  # direzione spot→cella entro ±max_bearing_diff da "faces" medio, altrimenti quel modello è escluso per quel punto.
+  # (Es.: per Anaga nord i modelli a 0,25° restituiscono una cella sul lato di Santa Cruz.)
+  max_bearing_diff: 90
+  max_distance_km: 40
+
+http:
+  timeout_s: 40
+  retries: 3
+  backoff_s: 4
+  cache_max_age_h: 6     # se una fonte fallisce si usa la cache più recente, se non è più vecchia di così
+
+daylight:
+  before_sunrise_min: 30
+  after_sunset_min: 15
+
+direction:
+  core_half_width: 30    # ±gradi attorno a "faces" in cui l'esposizione è piena
+  default_wrap_factor: 0.4
+  wind_wave_short_period: 7     # onda da vento sotto questo periodo pesa la metà
+  wind_wave_short_weight: 0.5
+  quality_exponent: 0.5         # dir_quality^exp: ammorbidisce il doppio conteggio con H_eff
+
+size:
+  zero_below: 0.6        # × size_min → fattore 0
+  at_min: 0.5            # fattore al minimo dello spot (poi sale a 1 al centro dell'intervallo)
+  zero_above: 1.4        # × size_max → fattore 0 ("fuori scala")
+  short_period_factor: 0.6
+
+wind:
+  glassy_below: 6
+  offshore_max_angle: 45
+  crossoff_max_angle: 80
+  cross_max_angle: 110
+  offshore_ok_until: 25
+  offshore_strong_kmh: 45        # a questa velocità l'offshore vale offshore_strong_factor
+  offshore_strong_factor: 0.5
+  crossoff_factor: 0.85
+  cross_factor_light: 0.6
+  cross_factor_strong: 0.3
+  cross_light_kmh: 10
+  cross_strong_kmh: 30
+  onshore_factor_light: 0.5
+  onshore_factor_strong: 0.2
+  onshore_light_kmh: 10
+  onshore_strong_kmh: 20
+  gust_ratio: 1.6
+  gust_penalty: 0.9
+  ne_trade_warning_kmh: 20
+  ne_sector: [10, 80]
+
+tide:
+  low_below: 0.33
+  high_above: 0.66
+  match: 1.0
+  adjacent: 0.75
+  opposite: 0.5
+  rising_reef_bonus: 1.05
+
+period_bonus:
+  base: 0.85
+  divisor: 60
+  max: 1.15
+
+reliability:
+  wave_cv: [0.15, 0.30]      # alta < 15%, media 15–30%, bassa > 30%
+  wind_cv: [0.25, 0.50]      # i modelli di vento sulla costa divergono di più
+  wind_floor_kmh: 10         # denominatore minimo per non esagerare il CV col vento debole
+
+ranking:
+  top_n: 10
+  slots: [["alba", 9], [9, 11], [11, 13], [13, 15], [15, 17], [17, "tramonto"]]
+
+# Punti in mare aperto (3–8 km al largo) da cui si prende l'onda. Gli spot vicini condividono un punto.
+model_points:
+  anaga_n:     {lat: 28.61, lon: -16.20, name: "Anaga nord"}
+  laguna_n:    {lat: 28.60, lon: -16.34, name: "La Laguna nord"}
+  orotava_n:   {lat: 28.45, lon: -16.53, name: "Puerto de la Cruz"}
+  realejos_nw: {lat: 28.43, lon: -16.64, name: "Los Realejos"}
+  west:        {lat: 28.22, lon: -16.90, name: "Costa ovest"}
+  americas_sw: {lat: 28.04, lon: -16.79, name: "Las Américas"}
+  south:       {lat: 27.96, lon: -16.65, name: "Las Galletas"}
+  southeast:   {lat: 28.00, lon: -16.52, name: "El Médano"}
+  east:        {lat: 28.15, lon: -16.37, name: "Costa est"}
+  anaga_e:     {lat: 28.52, lon: -16.10, name: "Anaga est"}
+
+# Stazioni di marea mostrate nella pagina (gli spot usano la marea del proprio model_point)
+tide_stations:
+  north: {lat: 28.43, lon: -16.55, name: "Nord · Puerto de la Cruz"}
+  south: {lat: 28.03, lon: -16.73, name: "Sud · Los Cristianos"}

@@ -1,0 +1,59 @@
+name: Aggiorna previsioni
+
+on:
+  schedule:
+    - cron: "7 */2 * * *"     # UTC, ogni 2 ore al minuto 7
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # cache delle risposte API: se una fonte fallisce si usa l'ultima risposta valida (max 6 h)
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: api-cache-${{ github.run_id }}
+          restore-keys: api-cache-
+
+      - name: Test (offline)
+        run: python -m pytest -q
+
+      - name: Scarica i dati e genera la pagina
+        # esce con codice 2 se falliscono tutte le fonti d'onda: niente deploy, resta la pagina precedente
+        run: python -m src.main
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
